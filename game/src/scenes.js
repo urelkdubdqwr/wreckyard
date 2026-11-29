@@ -214,6 +214,7 @@ export function stageWreckScene(world, renderer) {
   return {
     contractName: 'CRANE KILL',
     destructionPercent: 64,
+    selectedSlot: 0,
   };
 }
 
@@ -221,75 +222,87 @@ export function stageBuildScene(world, renderer) {
   setupYardBoundaries(world, renderer.groundY);
 
   const gy = renderer.groundY;
-  const cartX = 520;
-  const cartY = gy - 75;
+  const cartX = 640;
+  const cartY = gy - 95;
 
-  // Cart chassis frame: sturdy metal beam
+  // Big chassis spanning ~1/3 of the frame width (320px)
   const chassis = createBeam(world, cartX, cartY, {
-    width: 170,
-    height: 18,
+    width: 320,
+    height: 22,
     material: 'metal',
   });
 
-  // Battery / fuel block mounted on top
-  const battery = createBlock(world, cartX - 20, cartY - 26, {
-    size: 34,
+  // Battery / engine block on top
+  const engine = createBlock(world, cartX - 30, cartY - 30, {
+    size: 38,
     material: 'metal',
   });
-  const batteryWeld = new RevoluteJoint(chassis, battery, battery.position);
-  world.addJoint(batteryWeld);
+  world.addJoint(new RevoluteJoint(chassis, engine, engine.position));
 
-  // Front wheel (left) attached with revolute joint and suspension spring
-  const wheelL = createWheel(world, cartX - 60, gy - 28, { radius: 26 });
-  const revL = new RevoluteJoint(chassis, wheelL, wheelL.position);
-  world.addJoint(revL);
+  // Front wheel with visibly compressed spring
+  const wheelL = createWheel(world, cartX - 110, gy - 28, { radius: 26 });
+  world.addJoint(new RevoluteJoint(chassis, wheelL, wheelL.position));
   const springL = new SpringJoint(
     chassis,
     wheelL,
-    { x: cartX - 60, y: cartY },
+    { x: cartX - 110, y: cartY },
     wheelL.position,
-    { stiffness: 280, damping: 20 }
+    { stiffness: 300, damping: 20 }
   );
   world.addJoint(springL);
 
-  // Rear suspension spring hanging down, waiting for second wheel
-  const rearSpringAnchorWorld = { x: cartX + 60, y: cartY };
-  const mockAnchor = new RigidBody({
-    name: 'SuspensionMount',
-    shapeType: 'circle',
-    x: cartX + 60,
-    y: gy - 32,
-    radius: 6,
-    isStatic: true,
-  });
-  world.addBody(mockAnchor);
-  const springR = new SpringJoint(chassis, mockAnchor, rearSpringAnchorWorld, mockAnchor.position, {
-    stiffness: 240,
-    damping: 18,
-  });
+  // Rear wheel with spring
+  const wheelR = createWheel(world, cartX + 110, gy - 28, { radius: 26 });
+  world.addJoint(new RevoluteJoint(chassis, wheelR, wheelR.position));
+  const springR = new SpringJoint(
+    chassis,
+    wheelR,
+    { x: cartX + 110, y: cartY },
+    wheelR.position,
+    { stiffness: 300, damping: 20 }
+  );
   world.addJoint(springR);
 
-  // Settle 2 steps
+  // Loose part caught mid-fall above the build with motion trail and dust puff
+  const loosePart = createPlank(world, cartX + 90, cartY - 170, {
+    width: 85,
+    height: 14,
+    material: 'wood',
+    angle: 0.28,
+    vx: 35,
+    vy: 100,
+    angularVelocity: 1.8,
+  });
+  loosePart.motionTrail = [
+    { x: cartX + 84, y: cartY - 190, angle: 0.2 },
+    { x: cartX + 78, y: cartY - 210, angle: 0.1 },
+  ];
+  renderer.particles.emitDust(cartX + 90, cartY - 150, 'rgba(170, 120, 85, 0.5)');
+
+  // Step 2 steps
   for (let i = 0; i < 2; i++) {
     world.step(FIXED_TIMESTEP);
+    renderer.particles.update(FIXED_TIMESTEP);
   }
 
-  // Ghost preview under cursor: placing next wheel
+  // Ghost preview following cursor, snapped to grid dot, with short label
   const ghost = {
-    x: cartX + 60,
-    y: gy - 28,
+    x: cartX + 170,
+    y: cartY,
     shapeType: 'circle',
     radius: 26,
     angle: 0,
+    label: 'WHEEL: R=26px, 0°',
   };
 
   return {
-    mode: 'build',
     contractName: 'CUSTOM RIG',
     destructionPercent: 0,
     showGrid: true,
-    selectedToolIndex: 3, // Wheel
+    selectedSlot: 2, // WHEEL
     ghostPreview: ghost,
+    partsPlaced: 14,
+    cashReward: 450,
   };
 }
 
@@ -387,6 +400,7 @@ export function stageFlightScene(world, renderer) {
     showFinishFlag: true,
     flagX: 1040,
     flagY: gy - 50,
+    selectedSlot: 3,
   };
 }
 
@@ -433,6 +447,10 @@ export function stageEndScene(world, renderer) {
     destructionPercent: 92,
     cashReward: 450,
     showEndModal: true,
+    selectedSlot: 5,
+    elapsedSec: '14.2s',
+    partsDestroyed: 24,
+    flavourLine: 'Scrap yield optimized. Clean sweep.',
   };
 }
 

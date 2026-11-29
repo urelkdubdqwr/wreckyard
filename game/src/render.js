@@ -1,3 +1,4 @@
+import { drawHud } from "./hud.js";
 // render.js - Renderer, Visual Effects, and Particle System for WRECKYARD.
 // Strict draw order: sky, parallax, ground, joints, bodies, particles, effects.
 // Junkyard dusk flat-vector palette: rust, teal, ochre, near-black ground.
@@ -881,6 +882,13 @@ export class WreckyardRenderer {
       ctx.fill();
       ctx.stroke();
     }
+
+    if (ghost.label) {
+      ctx.setLineDash([]);
+      ctx.font = '900 11px monospace';
+      ctx.fillStyle = PALETTE.ochreBright;
+      ctx.fillText(ghost.label, 16, -12);
+    }
     ctx.restore();
   }
 
@@ -916,94 +924,32 @@ export class WreckyardRenderer {
   drawHUD(ctx, hud, width, height) {
     ctx.save();
 
-    // Top banner contract header / destruction meter
-    if (hud.contractName || hud.destructionPercent !== undefined) {
-      // Contract badge
-      ctx.fillStyle = 'rgba(15, 20, 26, 0.9)';
+    // Call drawHud from hud.js for universal bottom toolbar & HUD chips
+    drawHud(ctx, {
+      selectedSlot: hud.selectedSlot ?? 0,
+      partsPlaced: hud.partsPlaced ?? 14,
+      cash: hud.cashReward ?? 450,
+      wreckPercent: hud.destructionPercent ?? 0,
+      hintText: hud.hintText || ""
+    }, width, height);
+
+    // Contract badge at top-left
+    if (hud.contractName) {
+      ctx.fillStyle = "rgba(15, 20, 26, 0.9)";
       ctx.strokeStyle = PALETTE.rust;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(28, 22, 280, 56, 6);
+      ctx.roundRect(28, 22, 260, 50, 6);
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = '900 13px monospace';
+      ctx.font = "900 12px monospace";
       ctx.fillStyle = PALETTE.ochre;
-      ctx.fillText('TARGET CONTRACT', 42, 40);
+      ctx.fillText("TARGET CONTRACT", 40, 38);
 
-      ctx.font = '900 20px sans-serif';
+      ctx.font = "900 18px sans-serif";
       ctx.fillStyle = PALETTE.white;
-      ctx.fillText(hud.contractName || 'SCRAP CLEANUP', 42, 64);
-
-      // Destruction bar
-      if (hud.destructionPercent !== undefined) {
-        const barX = width - 340;
-        const barY = 22;
-        const barW = 312;
-        const barH = 56;
-
-        ctx.fillStyle = 'rgba(15, 20, 26, 0.9)';
-        ctx.strokeStyle = PALETTE.teal;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(barX, barY, barW, barH, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.font = '900 13px monospace';
-        ctx.fillStyle = PALETTE.tealBright;
-        ctx.fillText(`DESTRUCTION: ${hud.destructionPercent}%`, barX + 16, barY + 20);
-
-        // Fill bar track
-        ctx.fillStyle = '#1b232c';
-        ctx.fillRect(barX + 16, barY + 28, barW - 32, 16);
-
-        // Filled portion
-        const fillW = Math.max(0, (barW - 32) * (hud.destructionPercent / 100));
-        const fillGrad = ctx.createLinearGradient(barX + 16, 0, barX + 16 + fillW, 0);
-        fillGrad.addColorStop(0, PALETTE.rust);
-        fillGrad.addColorStop(1, PALETTE.ochreBright);
-        ctx.fillStyle = fillGrad;
-        ctx.fillRect(barX + 16, barY + 28, fillW, 16);
-      }
-    }
-
-    // Tagline in footer
-    ctx.font = '800 12px monospace';
-    ctx.fillStyle = 'rgba(214, 133, 47, 0.85)';
-    ctx.fillText('WRECKYARD // BUILD IT. BREAK IT.', 32, height - 20);
-
-    // Build Toolbar
-    if (hud.mode === 'build') {
-      const toolW = 540;
-      const toolH = 58;
-      const toolX = (width - toolW) * 0.5;
-      const toolY = height - 80;
-
-      ctx.fillStyle = 'rgba(12, 16, 22, 0.94)';
-      ctx.strokeStyle = PALETTE.teal;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(toolX, toolY, toolW, toolH, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      const items = ['BEAM', 'PLANK', 'BLOCK', 'WHEEL', 'BOMB', 'SPRING', 'ROPE'];
-      const slotW = toolW / items.length;
-
-      for (let i = 0; i < items.length; i++) {
-        const isSelected = i === (hud.selectedToolIndex ?? 0);
-        const sx = toolX + i * slotW;
-        if (isSelected) {
-          ctx.fillStyle = 'rgba(74, 160, 181, 0.25)';
-          ctx.fillRect(sx + 3, toolY + 3, slotW - 6, toolH - 6);
-        }
-        ctx.font = '900 11px monospace';
-        ctx.fillStyle = isSelected ? PALETTE.tealBright : '#8899a6';
-        ctx.textAlign = 'center';
-        ctx.fillText(items[i], sx + slotW * 0.5, toolY + 34);
-      }
-      ctx.textAlign = 'left';
+      ctx.fillText(hud.contractName, 40, 58);
     }
 
     // Air Time Toast Banner (flight scene)
@@ -1013,7 +959,7 @@ export class WreckyardRenderer {
       const toastX = (width - toastW) * 0.5;
       const toastY = 160;
 
-      ctx.fillStyle = 'rgba(18, 24, 32, 0.95)';
+      ctx.fillStyle = "rgba(18, 24, 32, 0.95)";
       ctx.strokeStyle = PALETTE.ochreBright;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1021,74 +967,42 @@ export class WreckyardRenderer {
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = '900 24px sans-serif';
+      ctx.font = "900 24px sans-serif";
       ctx.fillStyle = PALETTE.ochreBright;
-      ctx.textAlign = 'center';
+      ctx.textAlign = "center";
       ctx.fillText(hud.toastMessage, width * 0.5, toastY + 41);
-      ctx.textAlign = 'left';
+      ctx.textAlign = "left";
     }
 
-    // Level-Complete Modal Overlay (end scene)
+    // End Frame: Compact results card in lower-right corner (at most a fifth of frame)
     if (hud.showEndModal) {
-      // Backdrop vignette
-      ctx.fillStyle = 'rgba(10, 14, 18, 0.75)';
-      ctx.fillRect(0, 0, width, height);
+      const cardW = 310;
+      const cardH = 145;
+      const cardX = width - cardW - 28;
+      const cardY = height - cardH - 105; // above bottom toolbar (92px)
 
-      const modalW = 520;
-      const modalH = 380;
-      const modalX = (width - modalW) * 0.5;
-      const modalY = (height - modalH) * 0.5 - 10;
-
-      ctx.fillStyle = 'rgba(16, 21, 28, 0.96)';
-      ctx.strokeStyle = PALETTE.ochre;
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.roundRect(modalX, modalY, modalW, modalH, 12);
-      ctx.fill();
-      ctx.stroke();
-
-      // Title
-      ctx.font = '900 32px sans-serif';
-      ctx.fillStyle = PALETTE.ochreBright;
-      ctx.textAlign = 'center';
-      ctx.fillText('CONTRACT CLEARED', width * 0.5, modalY + 62);
-
-      // Three stars
-      const starY = modalY + 118;
-      const starGap = 56;
-      for (let s = -1; s <= 1; s++) {
-        const starX = width * 0.5 + s * starGap;
-        this.drawStar(ctx, starX, starY, 18, 9, PALETTE.ochreBright);
-      }
-
-      // Stats
-      ctx.font = '700 20px monospace';
-      ctx.fillStyle = PALETTE.white;
-      ctx.fillText(`DESTRUCTION: ${hud.destructionPercent ?? 92}%`, width * 0.5, modalY + 195);
-
-      ctx.font = '900 22px monospace';
-      ctx.fillStyle = PALETTE.tealBright;
-      ctx.fillText(`CASH: +$${hud.cashReward ?? 450}`, width * 0.5, modalY + 235);
-
-      // NEXT button
-      const btnW = 200;
-      const btnH = 52;
-      const btnX = (width - btnW) * 0.5;
-      const btnY = modalY + 278;
-
-      ctx.fillStyle = PALETTE.rust;
+      ctx.fillStyle = "rgba(16, 21, 28, 0.88)";
       ctx.strokeStyle = PALETTE.ochreBright;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(btnX, btnY, btnW, btnH, 8);
+      ctx.roundRect(cardX, cardY, cardW, cardH, 8);
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = '900 22px sans-serif';
-      ctx.fillStyle = PALETTE.white;
-      ctx.fillText('NEXT', width * 0.5, btnY + 34);
+      ctx.font = "900 14px sans-serif";
+      ctx.fillStyle = PALETTE.ochreBright;
+      ctx.textAlign = "left";
+      ctx.fillText(hud.contractName ? `${hud.contractName} CLEARED` : "CONTRACT CLEARED", cardX + 16, cardY + 24);
 
-      ctx.textAlign = 'left';
+      ctx.font = "700 11px monospace";
+      ctx.fillStyle = PALETTE.white;
+      ctx.fillText(`DESTRUCTION: ${hud.destructionPercent ?? 92}%`, cardX + 16, cardY + 48);
+      ctx.fillText(`ELAPSED TIME: ${hud.elapsedSec ?? "14.2s"}`, cardX + 16, cardY + 66);
+      ctx.fillText(`PARTS DESTROYED: ${hud.partsDestroyed ?? 24}`, cardX + 16, cardY + 84);
+
+      ctx.font = "700 10px monospace";
+      ctx.fillStyle = PALETTE.tealBright;
+      ctx.fillText(hud.flavourLine || "Scrap yield optimized. Clean sweep.", cardX + 16, cardY + 114);
     }
 
     ctx.restore();
