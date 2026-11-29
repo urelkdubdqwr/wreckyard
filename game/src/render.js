@@ -486,6 +486,85 @@ export class WreckyardRenderer {
     ctx.restore();
   }
 
+  drawYardClutter(ctx, width) {
+    const camX = this.camera.x;
+    const gy = this.groundY;
+    const off = -(camX * 0.5) % 760;
+
+    for (let x = -760 + off; x < width + 760; x += 760) {
+      ctx.fillStyle = '#20262e';
+      ctx.beginPath();
+      ctx.roundRect(x + 40, gy - 42, 44, 12, 4);
+      ctx.roundRect(x + 40, gy - 28, 44, 12, 4);
+      ctx.roundRect(x + 40, gy - 14, 44, 12, 4);
+      ctx.fill();
+      ctx.fillRect(x + 40, gy - 2, 44, 2);
+      ctx.fillStyle = '#39424d';
+      for (let tire = 0; tire < 3; tire++) {
+        const ty = gy - 42 + tire * 14 + 6;
+        ctx.beginPath();
+        ctx.arc(x + 48, ty, 4, 0, Math.PI * 2);
+        ctx.arc(x + 76, ty, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#3a3540';
+      ctx.beginPath();
+      ctx.moveTo(x + 150, gy);
+      ctx.bezierCurveTo(x + 150, gy - 26, x + 170, gy - 46, x + 195, gy - 46);
+      ctx.bezierCurveTo(x + 220, gy - 46, x + 240, gy - 26, x + 240, gy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#6b3a24';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x + 164, gy - 26);
+      ctx.lineTo(x + 226, gy - 23);
+      ctx.stroke();
+      ctx.strokeStyle = '#20262e';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x + 170, gy - 6, 6, Math.PI, 0);
+      ctx.arc(x + 220, gy - 6, 6, Math.PI, 0);
+      ctx.stroke();
+
+      const barrelColors = ['#4a4f57', '#6b3a24', '#4a4f57'];
+      for (let barrel = 0; barrel < 3; barrel++) {
+        const bx = x + 300 + barrel * 18;
+        ctx.fillStyle = barrelColors[barrel];
+        ctx.fillRect(bx, gy - 24, 16, 24);
+        ctx.fillStyle = '#20262e';
+        ctx.fillRect(bx, gy - 16, 16, 2);
+      }
+
+      ctx.fillStyle = 'rgba(255,210,77,0.10)';
+      ctx.beginPath();
+      ctx.moveTo(x + 510, gy - 120);
+      ctx.lineTo(x + 536, gy - 120);
+      ctx.lineTo(x + 562, gy);
+      ctx.lineTo(x + 484, gy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#20262e';
+      ctx.fillRect(x + 520, gy - 120, 6, 120);
+      ctx.fillRect(x + 510, gy - 132, 26, 12);
+
+      ctx.fillStyle = '#33302b';
+      ctx.beginPath();
+      ctx.moveTo(x + 600, gy);
+      ctx.lineTo(x + 618, gy - 22);
+      ctx.lineTo(x + 636, gy);
+      ctx.lineTo(x + 658, gy - 16);
+      ctx.lineTo(x + 680, gy);
+      ctx.lineTo(x + 702, gy - 22);
+      ctx.lineTo(x + 722, gy);
+      ctx.lineTo(x + 740, gy - 16);
+      ctx.lineTo(x + 740, gy);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
   // 3. GROUND
   drawGround(ctx, width, height) {
     const gy = this.groundY;
@@ -906,6 +985,8 @@ export class WreckyardRenderer {
 
     // 2. Parallax skyline
     this.drawParallaxSkyline(ctx, width, height);
+
+    this.drawYardClutter(ctx, width);
 
     // 3. Ground
     this.drawGround(ctx, width, height);
