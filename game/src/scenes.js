@@ -663,8 +663,25 @@ function main() {
   let selectedTool = 'beam';
   const tools = ['beam', 'plank', 'block', 'wheel', 'bomb', 'spring', 'rope'];
   let toolIndex = 0;
+  let ghostAngle = 0;
+  let snapOn = true;
+  const placedBodies = [];
 
   const mouse = { x: 0, y: 0, isDown: false, downBody: null };
+
+  function removeBody(body) {
+    const idx = world.bodies.indexOf(body);
+    if (idx !== -1) world.bodies.splice(idx, 1);
+  }
+
+  function takeLastPlacedBody() {
+    while (placedBodies.length > 0) {
+      const body = placedBodies.pop();
+      if (!body || body.isStatic || body.isBoundary) continue;
+      if (world.bodies.indexOf(body) !== -1) return body;
+    }
+    return null;
+  }
 
   function getCanvasWorldPoint(evt) {
     const rect = canvas.getBoundingClientRect();
@@ -698,11 +715,15 @@ function main() {
     // In build mode: spawn selected part if empty space
     if (!mouse.downBody && currentMode === 'build') {
       const t = tools[toolIndex];
-      if (t === 'beam') createBeam(world, pt.x, pt.y);
-      else if (t === 'plank') createPlank(world, pt.x, pt.y);
-      else if (t === 'block') createBlock(world, pt.x, pt.y);
-      else if (t === 'wheel') createWheel(world, pt.x, pt.y);
-      else if (t === 'bomb') createBomb(world, pt.x, pt.y);
+      const sx = snapOn ? Math.round(pt.x / 20) * 20 : pt.x;
+      const sy = snapOn ? Math.round(pt.y / 20) * 20 : pt.y;
+      let spawned = null;
+      if (t === 'beam') spawned = createBeam(world, sx, sy, { angle: ghostAngle });
+      else if (t === 'plank') spawned = createPlank(world, sx, sy, { angle: ghostAngle });
+      else if (t === 'block') spawned = createBlock(world, sx, sy, { angle: ghostAngle });
+      else if (t === 'wheel') spawned = createWheel(world, sx, sy);
+      else if (t === 'bomb') spawned = createBomb(world, sx, sy);
+      if (spawned) placedBodies.push(spawned);
     }
   });
 
@@ -715,6 +736,20 @@ function main() {
   window.addEventListener('pointerup', () => {
     mouse.isDown = false;
     mouse.downBody = null;
+  });
+
+  window.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (currentMode !== 'build') return;
+    const pt = getCanvasWorldPoint(e);
+    for (let i = world.bodies.length - 1; i >= 0; i--) {
+      const b = world.bodies[i];
+      if (b.isStatic || b.isBoundary) continue;
+      if (pt.x >= b.aabb.minX && pt.x <= b.aabb.maxX && pt.y >= b.aabb.minY && pt.y <= b.aabb.maxY) {
+        removeBody(b);
+        break;
+      }
+    }
   });
 
   window.addEventListener('keydown', (e) => {
@@ -743,12 +778,22 @@ function main() {
       playUiClick();
     } else if (e.key === 'm' || e.key === 'M') {
       setSoundOn(!isSoundOn());
+    } else if (e.key === 'q' || e.key === 'Q') {
+      ghostAngle -= Math.PI / 12;
+    } else if (e.key === 'e' || e.key === 'E') {
+      ghostAngle += Math.PI / 12;
+    } else if (e.key === 'g' || e.key === 'G') {
+      snapOn = !snapOn;
+    } else if (e.key === 'x' || e.key === 'X') {
+      const body = takeLastPlacedBody();
+      if (body) removeBody(body);
     }
   });
 
   function gameLoop(now) {
     const dt = Math.min((now - lastTime) * 0.001, 0.1);
     lastTime = now;
+    renderer.ghostPreview = currentMode === 'build' ? { x: mouse.x, y: mouse.y, angle: ghostAngle, kind: tools[toolIndex], snap: snapOn } : null;
 
     // Mouse spring pull
     if (mouse.isDown && mouse.downBody) {
