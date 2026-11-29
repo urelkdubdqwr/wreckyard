@@ -241,6 +241,15 @@ export function stageWreckScene(world, renderer) {
 
   return {
     contractName: 'CRANE KILL',
+    contractGoal: 'Topple the crane tower to 80% wreck',
+    contractProgress: 0.64,
+    stressPercent: 74,
+    stressView: true,
+    slowMo: false,
+    soundOn: true,
+    fps: 60,
+    timeScale: 1,
+    gravity: 780,
     destructionPercent: 64,
     selectedSlot: 0,
   };
@@ -385,6 +394,15 @@ export function stageBuildScene(world, renderer) {
 
   return {
     contractName: 'CUSTOM RIG',
+    contractGoal: 'Load the beam onto the cart chassis',
+    contractProgress: 0.42,
+    stressPercent: 22,
+    stressView: false,
+    slowMo: false,
+    soundOn: true,
+    fps: 60,
+    timeScale: 1,
+    gravity: 780,
     destructionPercent: 0,
     showGrid: true,
     selectedSlot: 2, // WHEEL
@@ -483,6 +501,15 @@ export function stageFlightScene(world, renderer) {
 
   return {
     contractName: 'JUNKYARD JUMP',
+    contractGoal: 'Clear the ramp gap at speed',
+    contractProgress: 0.85,
+    stressPercent: 31,
+    stressView: false,
+    slowMo: true,
+    soundOn: true,
+    fps: 60,
+    timeScale: 0.25,
+    gravity: 780,
     destructionPercent: 35,
     toastMessage: 'AIR TIME +250',
     showFinishFlag: true,
@@ -532,6 +559,15 @@ export function stageEndScene(world, renderer) {
 
   return {
     contractName: 'CRANE KILL',
+    contractGoal: 'Contract cleared - salvage paid',
+    contractProgress: 1.0,
+    stressPercent: 92,
+    stressView: false,
+    slowMo: false,
+    soundOn: true,
+    fps: 60,
+    timeScale: 1,
+    gravity: 780,
     destructionPercent: 92,
     cashReward: 450,
     showEndModal: true,
