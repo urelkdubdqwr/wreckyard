@@ -100,7 +100,8 @@ export function stageWreckScene(world, renderer) {
   createBlock(world, towerBaseX + 30, gy - 80, { size: 42, material: 'metal' });
 
   // Level 4: Heavy steel beam
-  createBeam(world, towerBaseX, gy - 111, { width: 160, height: 20, material: 'metal' });
+  const towerSteelBeam = createBeam(world, towerBaseX, gy - 111, { width: 160, height: 20, material: 'metal' });
+  towerSteelBeam.heatImpulse = 820;
 
   // Level 5: 3 stone blocks
   createBlock(world, towerBaseX - 40, gy - 142, { size: 40, material: 'stone' });
@@ -130,7 +131,7 @@ export function stageWreckScene(world, renderer) {
   tipBlock2.health = 18;
 
   // Level 8: Metal beam tipping
-  createBeam(world, towerBaseX + 10, gy - 231, {
+  const tippingTowerBeam = createBeam(world, towerBaseX + 10, gy - 231, {
     width: 140,
     height: 18,
     material: 'metal',
@@ -139,6 +140,7 @@ export function stageWreckScene(world, renderer) {
     vy: -50,
     angularVelocity: 2.8,
   });
+  tippingTowerBeam.heatImpulse = 820;
 
   // Level 9: Top chunks flying in flight
   const chunk1 = createBlock(world, towerBaseX - 10, gy - 265, {
@@ -218,6 +220,7 @@ export function stageWreckScene(world, renderer) {
     material: 'metal',
     angle: 0.45,
   });
+  wreckChassis.heatImpulse = 560;
   const wreckWheelL = createWheel(world, 548, gy - 16, { radius: 13 });
   const wreckWheelR = createWheel(world, 628, gy - 16, { radius: 13 });
   world.addJoint(new RevoluteJoint(wreckChassis, wreckWheelL, wreckWheelL.position));
@@ -594,6 +597,8 @@ function main() {
 
   // Hook world impacts to damage & particles
   world.onImpact = (bodyA, bodyB, point, impulse) => {
+    bodyA.heatImpulse = Math.max(bodyA.heatImpulse || 0, impulse);
+    bodyB.heatImpulse = Math.max(bodyB.heatImpulse || 0, impulse);
     checkDamageAndShatter(world, bodyA, impulse, point, renderer.particles);
     checkDamageAndShatter(world, bodyB, impulse, point, renderer.particles);
     if (impulse > 100) {

@@ -811,6 +811,46 @@ export class WreckyardRenderer {
     }
   }
 
+  drawStressOverlay(world) {
+    if (!this.lastHud || !this.lastHud.stressView) return;
+
+    const ctx = this.ctx;
+    ctx.save();
+
+    for (const body of world.bodies) {
+      if (body.isStatic) continue;
+      const heat = body.heatImpulse;
+      if (typeof heat !== 'number' || heat <= 250) continue;
+
+      const hue = Math.max(5, 55 - ((heat - 250) / 650) * 50);
+      const color = `hsl(${hue}, 90%, 55%)`;
+
+      ctx.beginPath();
+      if (body.vertices && body.vertices.length) {
+        const verts = body.vertices;
+        for (let j = 0; j < verts.length; j++) {
+          if (j === 0) ctx.moveTo(verts[j].x, verts[j].y);
+          else ctx.lineTo(verts[j].x, verts[j].y);
+        }
+        ctx.closePath();
+      } else if (body.radius) {
+        ctx.arc(body.position.x, body.position.y, body.radius, 0, Math.PI * 2);
+      } else {
+        continue;
+      }
+
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 7;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
   drawCracks(ctx, b) {
     const crackRatio = 1 - Math.max(0, b.health / b.maxHealth);
     if (crackRatio < 0.15) return;
@@ -843,6 +883,7 @@ export class WreckyardRenderer {
 
   // ---------------------------------------------------------------- Main Render Loop
   render(world, hudState = null) {
+    this.lastHud = hudState;
     const ctx = this.ctx;
     const width = this.viewportWidth;
     const height = this.viewportHeight;
@@ -879,6 +920,8 @@ export class WreckyardRenderer {
 
     // 5. Bodies
     this.drawBodies(ctx, world.bodies);
+
+    this.drawStressOverlay(world);
 
     // Ghost preview if in build mode
     if (hudState && hudState.ghostPreview) {
