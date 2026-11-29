@@ -568,6 +568,20 @@ export function stageEndScene(world, renderer) {
     renderer.particles.update(FIXED_TIMESTEP);
   }
 
+  // Debris still flying keeps the result frame in motion
+  const debrisA = createBlock(world, 520, gy - 130, { size: 26, material: 'stone', vx: 190, vy: -230, angularVelocity: 3.1 });
+  debrisA.motionTrail = [{ x: 500, y: gy - 96 }, { x: 482, y: gy - 62 }];
+  debrisA.heatImpulse = 720;
+  const debrisB = createPlank(world, 720, gy - 150, { width: 44, height: 10, material: 'wood', angle: 0.9, vx: -160, vy: -200, angularVelocity: -2.6 });
+  debrisB.motionTrail = [{ x: 742, y: gy - 116 }, { x: 762, y: gy - 84 }];
+  debrisB.heatImpulse = 660;
+  const debrisC = createBlock(world, 610, gy - 170, { size: 20, material: 'brick', vx: 60, vy: -160, angularVelocity: 2.2 });
+  debrisC.heatImpulse = 600;
+  for (let s = 0; s < 12; s++) {
+    const a = (s / 12) * Math.PI * 2;
+    renderer.particles.emitSpark(towerBaseX, gy - 24, Math.cos(a) * 150, Math.sin(a) * 100 - 70, '#ffd24d');
+  }
+
   // Emit confetti over the cleared contract
   renderer.particles.emitConfetti(640, 260, 28);
 
