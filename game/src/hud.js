@@ -213,6 +213,49 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
 
   const barX = chip3X + 106;
   const barY = chipY + 8;
+  const telemetryY = chipY + 46;
+  const toggleY = chipY + 82;
+  const toggleSize = 22;
+  const toggleGap = 8;
+
+  ctx.save();
+  drawRoundedRect(ctx, chip3X, telemetryY, chip3W, 30, 6);
+  ctx.fillStyle = P.panelBg;
+  ctx.fill();
+  ctx.strokeStyle = P.panelBorder;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '800 9px monospace';
+  ctx.fillStyle = P.tealBright;
+  ctx.fillText('TELEMETRY', chip3X + 12, telemetryY + 13);
+  ctx.font = '700 10px monospace';
+  ctx.fillStyle = P.white;
+  ctx.fillText(`FPS ${s.fps ?? 60}  STRESS ${Math.round(s.stressPercent ?? 0)}%  G ${s.gravity ?? 780}  T ${s.timeScale ?? 1}x`, chip3X + 12, telemetryY + 25);
+
+  const toggleRight = chip3X + chip3W;
+  const toggles = [
+    { label: 'SND', on: s.soundOn ?? true },
+    { label: 'SLO-MO', on: !!s.slowMo },
+    { label: 'STRESS', on: !!s.stressView },
+  ];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 8px monospace';
+  toggles.forEach((toggle, index) => {
+    const x = toggleRight - toggleSize - index * (toggleSize + toggleGap);
+    drawRoundedRect(ctx, x, toggleY, toggleSize, toggleSize, 4);
+    ctx.fillStyle = P.panelBg;
+    ctx.fill();
+    ctx.strokeStyle = toggle.on ? P.tealBright : P.panelBorder;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = toggle.on ? P.tealBright : P.panelBorder;
+    ctx.fillText(toggle.label, x + toggleSize / 2, toggleY + toggleSize / 2);
+  });
+  ctx.restore();
   const barW = 152;
   const barH = 22;
 
