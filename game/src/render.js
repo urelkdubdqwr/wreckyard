@@ -208,9 +208,11 @@ export class ParticleSystem {
 
       if (p.type === 'spark') {
         ctx.fillStyle = p.color;
+        ctx.globalAlpha = alpha * 0.72;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, Math.min(p.size, 3.2), 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = alpha;
       } else if (p.type === 'dust' || p.type === 'smoke') {
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -762,6 +764,7 @@ export class WreckyardRenderer {
       ctx.translate(b.position.x, b.position.y);
       ctx.rotate(b.angle);
 
+      if (!b.isStatic && !b.isBoundary) { ctx.shadowColor = 'rgba(255, 196, 138, 0.5)'; ctx.shadowBlur = 6; }
       const mat = MATERIALS[b.materialKey] || MATERIALS.metal;
       ctx.fillStyle = mat.color;
       ctx.strokeStyle = mat.edgeColor;
@@ -772,6 +775,8 @@ export class WreckyardRenderer {
       } else {
         this.drawPolygonBody(ctx, b, mat);
       }
+
+      ctx.shadowBlur = 0;
 
       // Draw crack overlay if body is damaged
       if (b.health < b.maxHealth && b.maxHealth > 0) {
