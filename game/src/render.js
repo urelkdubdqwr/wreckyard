@@ -12,11 +12,11 @@ import { DeterministicRandom } from './engine.js';
 // ---------------------------------------------------------------- Junkyard Dusk Palette
 
 export const PALETTE = {
-  skyTop: '#131922',       // Dusk navy
-  skyMid: '#383540',       // Twilight plum
-  skyHorizon: '#8c4526',   // Rust dusk
-  skyGlow: '#c27137',      // Warm ochre dusk glow
-  skylineBack: '#1d2630',  // Far silhouettes (factories, towers)
+  skyTop: '#2c3f60',       // Blue-hour steel
+  skyMid: '#6f5b78',       // Warm twilight plum
+  skyHorizon: '#cc7430',   // Strong rust dusk
+  skyGlow: '#f8b45e',      // Bright amber horizon glow
+  skylineBack: '#3b4c62',  // Far silhouettes (factories, towers)
   skylineFront: '#11151b', // Near silhouettes (cranes, scrap, chain link)
   groundBase: '#0c0e12',   // Near-black scrap yard earth
   groundTrim: '#1c232c',   // Scrap metal verge
@@ -358,6 +358,18 @@ export class WreckyardRenderer {
     grad.addColorStop(1.0, PALETTE.skyGlow);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
+
+    // Low dusk sun.
+    const sunX = width * 0.72;
+    const sunY = height * 0.64;
+    const sunRadius = height * 0.11;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius);
+    sunGlow.addColorStop(0, 'rgba(255,206,138,0.95)');
+    sunGlow.addColorStop(1, 'rgba(255,150,70,0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // 2. PARALLAX SKYLINE (Two layers)
@@ -487,11 +499,11 @@ export class WreckyardRenderer {
 
     // Horizon haze between the distant and near skylines
     ctx.save();
-    ctx.fillStyle = 'rgba(38,49,61,0.30)';
+    ctx.fillStyle = 'rgba(226,160,104,0.42)';
     ctx.fillRect(0, baseGround - 14, width, 14);
-    ctx.fillStyle = 'rgba(38,49,61,0.20)';
+    ctx.fillStyle = 'rgba(226,160,104,0.28)';
     ctx.fillRect(0, baseGround - 36, width, 22);
-    ctx.fillStyle = 'rgba(38,49,61,0.10)';
+    ctx.fillStyle = 'rgba(226,160,104,0.16)';
     ctx.fillRect(0, baseGround - 66, width, 30);
     ctx.restore();
 
