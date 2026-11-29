@@ -502,6 +502,26 @@ export class WreckyardRenderer {
       }
     }
 
+    // Layer 0: ultra-far haze skyline for depth (varied towers, parallax 0.06)
+    ctx.save();
+    ctx.fillStyle = 'rgba(96, 120, 148, 0.55)';
+    const off0u = -(camX * 0.06) % 460;
+    ctx.beginPath();
+    for (let x = -460 + off0u; x < width + 460; x += 460) {
+      const k = ((x / 460) % 3 + 3) % 3;
+      const k2 = ((x / 460) % 2 + 2) % 2;
+      ctx.rect(x + 40, baseGround - 150 - k * 22, 34, 190);
+      ctx.rect(x + 92, baseGround - 205 - k2 * 30, 26, 240);
+      ctx.rect(x + 150, baseGround - 120, 60, 160);
+      ctx.rect(x + 240, baseGround - 168, 8, 168);
+      ctx.arc(x + 244, baseGround - 176, 14, 0, Math.PI * 2);
+      ctx.rect(x + 330, baseGround - 230, 4, 230);
+      ctx.rect(x + 316, baseGround - 236, 32, 4);
+      ctx.rect(x + 360, baseGround - 132, 44, 132);
+    }
+    ctx.fill();
+    ctx.restore();
+
     // Layer 1: Distant factories and transmission towers (slower parallax)
     ctx.save();
     ctx.fillStyle = PALETTE.skylineBack;
@@ -513,6 +533,7 @@ export class WreckyardRenderer {
       ctx.rect(x + 100, baseGround - 220, 90, 220);
       // Smokestack
       ctx.rect(x + 140, baseGround - 300, 14, 300);
+    ctx.rect(x + 141, baseGround - 330, 2, 30);
       // Lattice tower triangle silhouette
       ctx.moveTo(x + 240, baseGround);
       ctx.lineTo(x + 265, baseGround - 280);
@@ -523,6 +544,22 @@ export class WreckyardRenderer {
       ctx.rect(x + 315, baseGround - 240, 12, 240);
     }
     ctx.fill();
+    ctx.restore();
+
+    // Edge highlight along the far skyline tops
+    ctx.save();
+    ctx.strokeStyle = 'rgba(150, 180, 205, 0.4)';
+    ctx.lineWidth = 1.5;
+    const off1e = -(camX * 0.12) % 400;
+    ctx.beginPath();
+    for (let x = -400 + off1e; x < width + 400; x += 360) {
+      ctx.moveTo(x + 20, baseGround - 170); ctx.lineTo(x + 90, baseGround - 170);
+      ctx.moveTo(x + 100, baseGround - 220); ctx.lineTo(x + 190, baseGround - 220);
+      ctx.moveTo(x + 140, baseGround - 300); ctx.lineTo(x + 154, baseGround - 300);
+      ctx.moveTo(x + 265, baseGround - 280); ctx.lineTo(x + 279, baseGround - 280);
+      ctx.moveTo(x + 305, baseGround - 240); ctx.lineTo(x + 355, baseGround - 240);
+    }
+    ctx.stroke();
     ctx.restore();
 
     // Horizon haze between the distant and near skylines

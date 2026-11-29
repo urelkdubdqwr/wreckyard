@@ -194,8 +194,8 @@ export function stageWreckScene(world, renderer) {
       Math.sin(angle) * speed,
       '#ffd24d'
     );
-    if (s % 3 === 0) {
-      renderer.particles.emitDust(impactPoint.x, impactPoint.y, 'rgba(160, 110, 80, 0.45)');
+    if (s % 7 === 0) {
+      renderer.particles.emitDust(impactPoint.x + (s === 0 ? -110 : 90), impactPoint.y - 20, 'rgba(160, 110, 80, 0.35)');
     }
   }
 
@@ -231,7 +231,7 @@ export function stageWreckScene(world, renderer) {
     renderer.particles.update(FIXED_TIMESTEP);
   }
   detonateBomb(world, bomb, renderer.particles, renderer.effects);
-  renderer.effects.triggerExplosionFX({ x: 604, y: gy - 238 }, 150);
+  renderer.effects.triggerExplosionFX({ x: 604, y: gy - 238 }, 96);
   for (let i = 0; i < 8; i++) {
     renderer.effects.update(FIXED_TIMESTEP);
   }
