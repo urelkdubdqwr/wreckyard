@@ -995,6 +995,7 @@ export class WreckyardRenderer {
     if (hudState && hudState.showGrid) {
       this.drawBuildGrid(ctx, width, height);
     }
+    if (hudState && hudState.showGrid) this.drawGhostPreview(ctx);
 
     // 4. Joints
     this.drawJoints(ctx, world.joints);
@@ -1041,35 +1042,55 @@ export class WreckyardRenderer {
     ctx.restore();
   }
 
-  drawGhostPreview(ctx, ghost) {
+  drawGhostPreview(ctx) {
+    const ghost = this.ghostPreview;
+    if (!ghost) return;
+    const kind = ghost.kind;
     ctx.save();
     ctx.translate(ghost.x, ghost.y);
-    ctx.rotate(ghost.angle || 0);
-    ctx.fillStyle = 'rgba(74, 160, 181, 0.4)';
-    ctx.strokeStyle = PALETTE.tealBright;
+    ctx.rotate((ghost.angle || 0) * Math.PI / 180);
+    ctx.strokeStyle = 'rgba(126,231,255,0.55)';
     ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]);
+    ctx.setLineDash([6, 4]);
+    ctx.fillStyle = 'rgba(126,231,255,0.08)';
 
-    if (ghost.shapeType === 'circle') {
+    if (kind === 'wheel' || kind === 'bomb') {
       ctx.beginPath();
-      ctx.arc(0, 0, ghost.radius || 24, 0, Math.PI * 2);
+      ctx.arc(0, 0, kind === 'wheel' ? 26 : 16, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+    } else if (kind === 'spring' || kind === 'rope') {
+      ctx.beginPath();
+      ctx.moveTo(-30, 0);
+      ctx.lineTo(-22, -9);
+      ctx.lineTo(-14, 9);
+      ctx.lineTo(-6, -9);
+      ctx.lineTo(2, 9);
+      ctx.lineTo(10, -9);
+      ctx.lineTo(18, 9);
+      ctx.lineTo(26, -9);
+      ctx.lineTo(30, 0);
       ctx.stroke();
     } else {
-      const hw = (ghost.width || 120) * 0.5;
-      const hh = (ghost.height || 18) * 0.5;
+      let width = 120;
+      let height = 18;
+      if (kind === 'beam') {
+        width = 180;
+        height = 22;
+      } else if (kind === 'plank') {
+        width = 130;
+        height = 14;
+      } else if (kind === 'block') {
+        width = 42;
+        height = 42;
+      }
       ctx.beginPath();
-      ctx.rect(-hw, -hh, hw * 2, hh * 2);
+      ctx.rect(-width / 2, -height / 2, width, height);
       ctx.fill();
       ctx.stroke();
     }
 
-    if (ghost.label) {
-      ctx.setLineDash([]);
-      ctx.font = '900 11px monospace';
-      ctx.fillStyle = PALETTE.ochreBright;
-      ctx.fillText(ghost.label, 16, -12);
-    }
+    ctx.setLineDash([]);
     ctx.restore();
   }
 
