@@ -360,6 +360,56 @@ export class WreckyardRenderer {
 
   // 2. PARALLAX SKYLINE (Two layers)
   drawParallaxSkyline(ctx, width, height) {
+    this._drawParallaxSkylineExisting(ctx, width, height);
+
+    const camX = this.camera.x;
+    const baseGround = this.groundY;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(142,163,181,0.07)';
+    ctx.fillRect(0, baseGround - 345, width, 345);
+
+    const nearOff = -(camX * 0.12) % 900;
+    const nearBuildings = [
+      { x: 18, width: 64, height: 128 },
+      { x: 138, width: 84, height: 196 },
+      { x: 254, width: 48, height: 96 },
+      { x: 366, width: 90, height: 210 },
+      { x: 494, width: 56, height: 154 },
+      { x: 626, width: 72, height: 112 }
+    ];
+
+    ctx.fillStyle = '#12161d';
+    for (let x = -900 + nearOff; x < width + 900; x += 900) {
+      for (let i = 0; i < nearBuildings.length; i++) {
+        const building = nearBuildings[i];
+        const bx = x + building.x;
+        const top = baseGround - building.height;
+
+        ctx.fillRect(bx, top, building.width, building.height);
+
+        if (i % 3 === 0) {
+          ctx.fillRect(bx + building.width / 2 - 1, top - 18, 2, 18);
+        }
+      }
+
+      ctx.fillStyle = 'rgba(255,214,120,0.5)';
+      for (let i = 0; i < nearBuildings.length; i++) {
+        const building = nearBuildings[i];
+        const bx = x + building.x;
+        const top = baseGround - building.height;
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 3; col++) {
+            ctx.fillRect(bx + 5 + col * 14, top + 12 + row * 14, 4, 6);
+          }
+        }
+      }
+      ctx.fillStyle = '#12161d';
+    }
+    ctx.restore();
+  }
+
+  _drawParallaxSkylineExisting(ctx, width, height) {
     const camX = this.camera.x;
     const baseGround = this.groundY;
 
