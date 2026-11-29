@@ -9,15 +9,21 @@ const P = {
   skylineBack: '#1d2630',
   skylineFront: '#11151b',
   groundBase: '#0c0e12',
-  groundTrim: '#1c232c',
+  groundTrim: '#344458',
   groundStripe: '#934d28',
-  rust: '#9e4624',
-  teal: '#316977',
-  tealBright: '#4aa0b5',
-  ochre: '#d6852f',
-  ochreBright: '#f0a646',
-  white: '#f4f6f8',
-  darkOverlay: 'rgba(10, 13, 17, 0.88)',
+  rust: '#d95a2b',
+  teal: '#3d8699',
+  tealBright: '#6ce5ff',
+  ochre: '#e59a36',
+  ochreBright: '#ffd24d',
+  white: '#ffffff',
+  darkOverlay: '#1a2332',
+  panelBg: '#1e293b',
+  panelBorder: '#475569',
+  slotBg: '#1b2433',
+  slotBgSelected: '#2c4356',
+  slotBorderSelected: '#ffd24d',
+  textOutline: '#05080c',
 };
 
 const SLOTS = [
@@ -43,6 +49,17 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   }
 }
 
+function drawStrokedText(ctx, text, x, y, strokeWidth = 3, strokeColor = P.textOutline) {
+  ctx.save();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = strokeWidth;
+  ctx.lineJoin = 'round';
+  ctx.miterLimit = 2;
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
 function drawSlotIcon(ctx, slotIndex, cx, cy, isSelected) {
   const strokeColor = isSelected ? P.ochreBright : P.ochre;
   const fillColor = isSelected ? P.tealBright : P.teal;
@@ -51,19 +68,19 @@ function drawSlotIcon(ctx, slotIndex, cx, cy, isSelected) {
   switch (slotIndex) {
     case 0: { // BEAM
       ctx.fillStyle = strokeColor;
-      ctx.fillRect(cx - 16, cy - 4, 32, 8);
-      ctx.fillRect(cx - 18, cy - 10, 4, 20);
-      ctx.fillRect(cx + 14, cy - 10, 4, 20);
+      ctx.fillRect(cx - 16, cy - 5, 32, 10);
+      ctx.fillRect(cx - 18, cy - 11, 5, 22);
+      ctx.fillRect(cx + 13, cy - 11, 5, 22);
       ctx.fillStyle = P.groundBase;
-      ctx.fillRect(cx - 8, cy - 2, 3, 3);
-      ctx.fillRect(cx + 5, cy - 2, 3, 3);
+      ctx.fillRect(cx - 8, cy - 2, 4, 4);
+      ctx.fillRect(cx + 4, cy - 2, 4, 4);
       break;
     }
     case 1: { // CRATE
-      ctx.fillStyle = P.groundTrim;
+      ctx.fillStyle = '#2d3b4e';
       ctx.fillRect(cx - 13, cy - 13, 26, 26);
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(cx - 13, cy - 13, 26, 26);
       ctx.beginPath();
       ctx.moveTo(cx - 11, cy - 11);
@@ -75,18 +92,18 @@ function drawSlotIcon(ctx, slotIndex, cx, cy, isSelected) {
     }
     case 2: { // WHEEL
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(cx, cy, 13, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.fillStyle = strokeColor;
       ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = fillColor;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(cx - 11, cy);
       ctx.lineTo(cx + 11, cy);
@@ -97,7 +114,7 @@ function drawSlotIcon(ctx, slotIndex, cx, cy, isSelected) {
     }
     case 3: { // SPRING
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
@@ -112,7 +129,7 @@ function drawSlotIcon(ctx, slotIndex, cx, cy, isSelected) {
     }
     case 4: { // HINGE
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.strokeRect(cx - 15, cy - 9, 10, 18);
       ctx.strokeRect(cx + 5, cy - 9, 10, 18);
 
@@ -121,31 +138,31 @@ function drawSlotIcon(ctx, slotIndex, cx, cy, isSelected) {
 
       ctx.fillStyle = P.groundBase;
       ctx.beginPath();
-      ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
       ctx.fill();
       break;
     }
     case 5: { // BOMB
       ctx.fillStyle = P.rust;
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(cx - 1, cy + 3, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = P.groundTrim;
+      ctx.fillStyle = '#3a495e';
       ctx.fillRect(cx - 4, cy - 11, 6, 4);
 
       ctx.strokeStyle = P.ochre;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(cx - 1, cy - 11);
       ctx.quadraticCurveTo(cx + 2, cy - 16, cx + 7, cy - 13);
       ctx.stroke();
 
       ctx.strokeStyle = P.ochreBright;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(cx + 5, cy - 13);
       ctx.lineTo(cx + 9, cy - 13);
@@ -172,55 +189,34 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
 
   ctx.save();
 
-  // Reset any global shadow parameters
-  ctx.shadowColor = 'transparent';
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
+  // Reset transforms / alpha
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-  // ---------------------------------------------------------------- Top Bar (56px)
-  ctx.fillStyle = P.skylineFront;
-  ctx.fillRect(0, 0, w, 56);
-
-  ctx.fillStyle = P.groundTrim;
-  ctx.fillRect(0, 54, w, 2);
-
-  // Left Title
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = '900 24px sans-serif';
-  ctx.fillStyle = P.ochreBright;
-  ctx.fillText('WRECKYARD', 24, 28);
-
-  // Tagline under title
-  ctx.font = '800 10px monospace';
-  ctx.fillStyle = P.ochre;
-  ctx.fillText('JUNKYARD PHYSICS SANDBOX', 24, 44);
-
-  // Right Top Chips
-  const chipY = 9;
+  // ---------------------------------------------------------------- Top Bar Stats Chips
+  const chipY = 18;
   const chipH = 38;
 
   // Chip 3: WRECK-O-METER
   const chip3W = 270;
   const chip3X = w - 24 - chip3W;
   drawRoundedRect(ctx, chip3X, chipY, chip3W, chipH, 6);
-  ctx.fillStyle = P.groundBase;
+  ctx.fillStyle = P.panelBg;
   ctx.fill();
-  ctx.strokeStyle = P.rust;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = P.panelBorder;
+  ctx.lineWidth = 2;
   ctx.stroke();
 
+  ctx.textAlign = 'left';
   ctx.font = '800 10px monospace';
-  ctx.fillStyle = P.ochre;
-  ctx.fillText('WRECK-O-METER', chip3X + 10, chipY + 23);
+  ctx.fillStyle = P.ochreBright;
+  drawStrokedText(ctx, 'WRECK-O-METER', chip3X + 10, chipY + 23, 3);
 
   const barX = chip3X + 106;
   const barY = chipY + 8;
   const barW = 152;
   const barH = 22;
 
-  ctx.fillStyle = P.groundTrim;
+  ctx.fillStyle = '#111827';
   ctx.fillRect(barX, barY, barW, barH);
 
   const fillW = Math.max(0, Math.min(barW, (barW * wreckVal) / 100));
@@ -232,47 +228,47 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
   ctx.font = '900 12px monospace';
   ctx.fillStyle = P.white;
   ctx.textAlign = 'center';
-  ctx.fillText(`${Math.round(wreckVal)}%`, barX + barW * 0.5, barY + 16);
+  drawStrokedText(ctx, `${Math.round(wreckVal)}%`, barX + barW * 0.5, barY + 16, 3);
 
   // Chip 2: CASH
   const chip2W = 140;
   const chip2X = chip3X - 12 - chip2W;
   drawRoundedRect(ctx, chip2X, chipY, chip2W, chipH, 6);
-  ctx.fillStyle = P.groundBase;
+  ctx.fillStyle = P.panelBg;
   ctx.fill();
-  ctx.strokeStyle = P.teal;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = P.panelBorder;
+  ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.font = '800 10px monospace';
   ctx.fillStyle = P.tealBright;
-  ctx.fillText('CASH', chip2X + 12, chipY + 23);
+  drawStrokedText(ctx, 'CASH', chip2X + 12, chipY + 23, 3);
 
   ctx.textAlign = 'right';
   ctx.font = '900 15px monospace';
   ctx.fillStyle = P.white;
-  ctx.fillText(`$${cashAmount}`, chip2X + chip2W - 12, chipY + 24);
+  drawStrokedText(ctx, `$${cashAmount}`, chip2X + chip2W - 12, chipY + 24, 3);
 
   // Chip 1: PARTS
   const chip1W = 130;
   const chip1X = chip2X - 12 - chip1W;
   drawRoundedRect(ctx, chip1X, chipY, chip1W, chipH, 6);
-  ctx.fillStyle = P.groundBase;
+  ctx.fillStyle = P.panelBg;
   ctx.fill();
-  ctx.strokeStyle = P.groundTrim;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = P.panelBorder;
+  ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.font = '800 10px monospace';
-  ctx.fillStyle = P.teal;
-  ctx.fillText('PARTS', chip1X + 12, chipY + 23);
+  ctx.fillStyle = P.tealBright;
+  drawStrokedText(ctx, 'PARTS', chip1X + 12, chipY + 23, 3);
 
   ctx.textAlign = 'right';
   ctx.font = '900 15px monospace';
   ctx.fillStyle = P.white;
-  ctx.fillText(`${partsCount}`, chip1X + chip1W - 12, chipY + 24);
+  drawStrokedText(ctx, `${partsCount}`, chip1X + chip1W - 12, chipY + 24, 3);
 
   // ---------------------------------------------------------------- Left Panel (Intel Card)
   const panelX = 24;
@@ -282,52 +278,52 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
   const activePart = SLOTS[selectedSlot] || SLOTS[0];
 
   drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 8);
-  ctx.fillStyle = P.skylineFront;
+  ctx.fillStyle = P.panelBg;
   ctx.fill();
-  ctx.strokeStyle = P.groundTrim;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = P.panelBorder;
+  ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.font = '800 10px monospace';
   ctx.fillStyle = P.tealBright;
-  ctx.fillText('PART INTEL', panelX + 14, panelY + 22);
+  drawStrokedText(ctx, 'PART INTEL', panelX + 14, panelY + 22, 3);
 
   ctx.font = '900 18px sans-serif';
   ctx.fillStyle = P.ochreBright;
-  ctx.fillText(activePart.name, panelX + 14, panelY + 44);
+  drawStrokedText(ctx, activePart.name, panelX + 14, panelY + 44, 3);
 
   ctx.font = '700 11px monospace';
   ctx.fillStyle = P.white;
-  ctx.fillText(`MATERIAL: ${activePart.material}`, panelX + 14, panelY + 64);
-  ctx.fillText(`MASS: ${activePart.mass}`, panelX + 14, panelY + 80);
+  drawStrokedText(ctx, `MATERIAL: ${activePart.material}`, panelX + 14, panelY + 64, 3);
+  drawStrokedText(ctx, `MASS: ${activePart.mass}`, panelX + 14, panelY + 80, 3);
 
-  ctx.fillStyle = P.groundTrim;
+  ctx.fillStyle = P.panelBorder;
   ctx.fillRect(panelX + 14, panelY + 92, panelW - 28, 1);
 
   ctx.font = '700 10px monospace';
-  ctx.fillStyle = P.ochre;
-  ctx.fillText('DRAG TO PLACE', panelX + 14, panelY + 108);
+  ctx.fillStyle = P.ochreBright;
+  drawStrokedText(ctx, 'DRAG TO PLACE', panelX + 14, panelY + 108, 3);
 
   ctx.fillStyle = P.tealBright;
-  ctx.fillText('RIGHT CLICK TO DELETE', panelX + 14, panelY + 122);
+  drawStrokedText(ctx, 'RIGHT CLICK TO DELETE', panelX + 14, panelY + 122, 3);
 
   // ---------------------------------------------------------------- Hint Line
   if (hintText) {
     ctx.textAlign = 'left';
     ctx.font = '700 11px monospace';
     ctx.fillStyle = P.ochreBright;
-    ctx.fillText(hintText, 24, h - 92 - 16);
+    drawStrokedText(ctx, hintText, 24, h - 92 - 16, 3);
   }
 
   // ---------------------------------------------------------------- Bottom Toolbar (92px)
   const bottomBarH = 92;
   const bottomBarY = h - bottomBarH;
 
-  ctx.fillStyle = P.skylineFront;
+  ctx.fillStyle = P.panelBg;
   ctx.fillRect(0, bottomBarY, w, bottomBarH);
 
-  ctx.fillStyle = P.groundTrim;
+  ctx.fillStyle = P.panelBorder;
   ctx.fillRect(0, bottomBarY, w, 2);
 
   const slotW = 78;
@@ -343,10 +339,10 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
     const sy = isSelected ? baseSlotY - 6 : baseSlotY;
 
     drawRoundedRect(ctx, sx, sy, slotW, slotH, 8);
-    ctx.fillStyle = isSelected ? P.skylineBack : P.groundBase;
+    ctx.fillStyle = isSelected ? P.slotBgSelected : P.slotBg;
     ctx.fill();
-    ctx.strokeStyle = isSelected ? P.tealBright : P.groundTrim;
-    ctx.lineWidth = isSelected ? 2.5 : 1;
+    ctx.strokeStyle = isSelected ? P.slotBorderSelected : P.panelBorder;
+    ctx.lineWidth = isSelected ? 2.5 : 1.5;
     ctx.stroke();
 
     // Keycap badge in top-left corner
@@ -355,16 +351,16 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
     const kw = 16;
     const kh = 16;
     drawRoundedRect(ctx, kx, ky, kw, kh, 3);
-    ctx.fillStyle = isSelected ? P.teal : P.skylineFront;
+    ctx.fillStyle = isSelected ? P.tealBright : '#2a374a';
     ctx.fill();
-    ctx.strokeStyle = isSelected ? P.tealBright : P.groundTrim;
+    ctx.strokeStyle = isSelected ? P.slotBorderSelected : P.panelBorder;
     ctx.lineWidth = 1;
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.font = '900 10px monospace';
-    ctx.fillStyle = isSelected ? P.white : P.ochre;
-    ctx.fillText(`${i + 1}`, kx + kw * 0.5, ky + 12);
+    ctx.fillStyle = isSelected ? P.textOutline : P.white;
+    drawStrokedText(ctx, `${i + 1}`, kx + kw * 0.5, ky + 12, isSelected ? 0 : 2, isSelected ? P.textOutline : '#000000');
 
     // Icon
     const icx = sx + slotW * 0.5;
@@ -374,8 +370,8 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
     // Label under icon
     ctx.textAlign = 'center';
     ctx.font = '800 11px monospace';
-    ctx.fillStyle = isSelected ? P.white : '#7a8c9e';
-    ctx.fillText(SLOTS[i].label, sx + slotW * 0.5, sy + slotH - 8);
+    ctx.fillStyle = isSelected ? P.white : '#e2e8f0';
+    drawStrokedText(ctx, SLOTS[i].label, sx + slotW * 0.5, sy + slotH - 8, 3);
   }
 
   ctx.restore();
