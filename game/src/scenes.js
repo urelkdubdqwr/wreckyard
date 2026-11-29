@@ -21,6 +21,7 @@ import {
   checkDamageAndShatter,
 } from './parts.js';
 import { WreckyardRenderer } from './render.js';
+import { initAudio, setSoundOn, isSoundOn, playImpact, playExplosion, playUiClick } from './audio.js';
 
 // ---------------------------------------------------------------- Ground & Wall Setup
 
@@ -604,6 +605,7 @@ function main() {
     if (impulse > 100) {
       renderer.effects.addTrauma(Math.min(0.6, impulse * 0.002));
     }
+    if (impulse > 100) playImpact(Math.min(1, impulse / 900));
   };
 
   // Check if a staged screenshot was requested
@@ -668,6 +670,7 @@ function main() {
   }
 
   window.addEventListener('pointerdown', (e) => {
+    initAudio();
     const pt = getCanvasWorldPoint(e);
     mouse.x = pt.x;
     mouse.y = pt.y;
@@ -723,11 +726,15 @@ function main() {
         const b = world.bodies[i];
         if (b.partKind === 'bomb') {
           detonateBomb(world, b, renderer.particles, renderer.effects);
+          playExplosion();
         }
       }
     } else if (e.key >= '1' && e.key <= '7') {
       toolIndex = Number.parseInt(e.key, 10) - 1;
       defaultHud.selectedToolIndex = toolIndex;
+      playUiClick();
+    } else if (e.key === 'm' || e.key === 'M') {
+      setSoundOn(!isSoundOn());
     }
   });
 
@@ -755,6 +762,7 @@ function main() {
         b.fuse -= dt;
         if (b.fuse <= 0) {
           detonateBomb(world, b, renderer.particles, renderer.effects);
+          playExplosion();
         }
       }
     }
