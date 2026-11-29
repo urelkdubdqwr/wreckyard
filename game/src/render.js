@@ -1280,23 +1280,23 @@ export class WreckyardRenderer {
 
     // Air Time Toast Banner (flight scene)
     if (hud.toastMessage) {
-      const toastW = 320;
-      const toastH = 64;
+      const toastW = 232;
+      const toastH = 42;
       const toastX = (width - toastW) * 0.5;
-      const toastY = 96;
+      const toastY = 78;
 
-      ctx.fillStyle = "rgba(18, 24, 32, 0.95)";
+      ctx.fillStyle = "rgba(18, 24, 32, 0.78)";
       ctx.strokeStyle = PALETTE.ochreBright;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(toastX, toastY, toastW, toastH, 10);
+      ctx.roundRect(toastX, toastY, toastW, toastH, 8);
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = "900 24px sans-serif";
+      ctx.font = "900 17px sans-serif";
       ctx.fillStyle = PALETTE.ochreBright;
       ctx.textAlign = "center";
-      ctx.fillText(hud.toastMessage, width * 0.5, toastY + 41);
+      ctx.fillText(hud.toastMessage, width * 0.5, toastY + 27);
       ctx.textAlign = "left";
     }
 
