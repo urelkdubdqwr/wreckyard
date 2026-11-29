@@ -180,6 +180,13 @@ export function stageWreckScene(world, renderer) {
     vx: 430,
     vy: 70,
   });
+  wreckingBall.motionTrail = [
+    { x: 520, y: (gy - 200) + 0.16 * (290 - gy), angle: 0.1 },
+    { x: 470, y: (gy - 200) + 0.32 * (290 - gy), angle: 0.2 },
+    { x: 421, y: (gy - 200) + 0.48 * (290 - gy), angle: 0.3 },
+    { x: 372, y: (gy - 200) + 0.64 * (290 - gy), angle: 0.4 },
+    { x: 322, y: (gy - 200) + 0.80 * (290 - gy), angle: 0.5 },
+  ];
 
   // Rope joint connecting ball to crane anchor
   const rope = new RopeJoint(craneAnchor, wreckingBall, craneAnchor.position, wreckingBall.position, {
@@ -203,6 +210,27 @@ export function stageWreckScene(world, renderer) {
       renderer.particles.emitDust(impactPoint.x, impactPoint.y, 'rgba(160, 110, 80, 0.45)');
     }
   }
+
+  // Half-collapsed vehicle tipped against the tower's left base
+  const wreckChassis = createBeam(world, 590, gy - 34, {
+    width: 112,
+    height: 10,
+    material: 'metal',
+    angle: 0.45,
+  });
+  const wreckWheelL = createWheel(world, 548, gy - 16, { radius: 13 });
+  const wreckWheelR = createWheel(world, 628, gy - 16, { radius: 13 });
+  world.addJoint(new RevoluteJoint(wreckChassis, wreckWheelL, wreckWheelL.position));
+  world.addJoint(new RevoluteJoint(wreckChassis, wreckWheelR, wreckWheelR.position));
+  world.addJoint(
+    new SpringJoint(
+      wreckChassis,
+      wreckWheelL,
+      { x: 556, y: gy - 42 },
+      wreckWheelL.position,
+      { stiffness: 120, damping: 26 }
+    )
+  );
 
   // Pre-step physics an exact fixed number of steps (14 steps)
   const stepsToRun = 14;
@@ -278,6 +306,66 @@ export function stageBuildScene(world, renderer) {
     { x: cartX + 78, y: cartY - 210, angle: 0.1 },
   ];
   renderer.particles.emitDust(cartX + 90, cartY - 150, 'rgba(170, 120, 85, 0.5)');
+
+  // Small crane alongside the cart, with a beam hanging over the chassis
+  const craneMast = new RigidBody({
+    name: 'CraneMast',
+    shapeType: 'rectangle',
+    x: cartX + 250,
+    y: gy - 150,
+    width: 18,
+    height: 300,
+    isStatic: true,
+  });
+  world.addBody(craneMast);
+  const craneJib = new RigidBody({
+    name: 'CraneJib',
+    shapeType: 'rectangle',
+    x: cartX + 145,
+    y: gy - 301,
+    width: 211,
+    height: 14,
+    angle: -0.086,
+    isStatic: true,
+  });
+  world.addBody(craneJib);
+  const hookedBeam = createBeam(world, cartX + 40, cartY - 140, {
+    width: 110,
+    height: 16,
+    material: 'wood',
+    vy: 40,
+  });
+  world.addJoint(
+    new RopeJoint(craneJib, hookedBeam, { x: cartX + 40, y: gy - 292 }, hookedBeam.position, {
+      maxLength: 175,
+    })
+  );
+
+  // Extra loose plank falling in from the right
+  const fallingPlank = createPlank(world, cartX + 190, cartY - 210, {
+    width: 78,
+    height: 12,
+    material: 'wood',
+    angle: -0.22,
+    vx: -20,
+    vy: 90,
+    angularVelocity: -1.4,
+  });
+  fallingPlank.motionTrail = [
+    { x: cartX + 198, y: cartY - 238, angle: -0.12 },
+    { x: cartX + 205, y: cartY - 266, angle: -0.02 },
+  ];
+
+  for (let s = 0; s < 10; s++) {
+    const angle = (s / 10) * Math.PI * 2;
+    renderer.particles.emitSpark(
+      cartX + 40,
+      cartY - 40,
+      Math.cos(angle) * (40 + s * 9),
+      Math.sin(angle) * (40 + s * 9),
+      s % 2 === 0 ? '#ffb338' : '#ff6a1a'
+    );
+  }
 
   // Step 2 steps
   for (let i = 0; i < 2; i++) {
