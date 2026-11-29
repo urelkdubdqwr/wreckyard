@@ -987,7 +987,14 @@ export class WreckyardRenderer {
       partsPlaced: hud.partsPlaced ?? 14,
       cash: hud.cashReward ?? 450,
       wreckPercent: hud.destructionPercent ?? 0,
-      hintText: hud.hintText || ""
+      hintText: hud.hintText || "",
+      fps: hud.fps ?? 60,
+      stressPercent: hud.stressPercent ?? 0,
+      gravity: hud.gravity ?? 780,
+      timeScale: hud.timeScale ?? 1,
+      stressView: hud.stressView ?? false,
+      slowMo: hud.slowMo ?? false,
+      soundOn: hud.soundOn ?? true
     }, width, height);
 
     // Contract badge at top-left
@@ -996,7 +1003,7 @@ export class WreckyardRenderer {
       ctx.strokeStyle = PALETTE.rust;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(28, 22, 260, 50, 6);
+      ctx.roundRect(28, 22, 320, 66, 6);
       ctx.fill();
       ctx.stroke();
 
@@ -1007,6 +1014,16 @@ export class WreckyardRenderer {
       ctx.font = "900 18px sans-serif";
       ctx.fillStyle = PALETTE.white;
       ctx.fillText(hud.contractName, 40, 58);
+
+      ctx.font = "700 9px monospace";
+      ctx.fillStyle = PALETTE.white;
+      ctx.fillText(hud.contractGoal, 40, 66);
+
+      ctx.textAlign = "right";
+      ctx.font = "900 14px monospace";
+      ctx.fillStyle = PALETTE.ochreBright;
+      ctx.fillText(Math.round((hud.contractProgress ?? 0) * 100) + '%', 336, 66);
+      ctx.textAlign = "left";
     }
 
     // Air Time Toast Banner (flight scene)
