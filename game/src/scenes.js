@@ -176,7 +176,7 @@ export function stageWreckScene(world, renderer) {
 
   // Heavy metal wrecking ball swinging into frame with high velocity
   const wreckingBall = createBall(world, 570, gy - 200, {
-    radius: 34,
+    radius: 44,
     material: 'metal',
     density: 5.0,
     isWreckingBall: true,
@@ -199,7 +199,7 @@ export function stageWreckScene(world, renderer) {
 
   // Sparks and dust around the impact point
   const impactPoint = { x: 615, y: gy - 200 };
-  for (let s = 0; s < 24; s++) {
+  for (let s = 0; s < 14; s++) {
     const angle = (s / 24) * Math.PI * 2 + 0.3;
     const speed = 70 + (s * 17) % 180;
     renderer.particles.emitSpark(
@@ -207,7 +207,7 @@ export function stageWreckScene(world, renderer) {
       impactPoint.y,
       Math.cos(angle) * speed,
       Math.sin(angle) * speed,
-      s % 2 === 0 ? '#ffb338' : '#ff5511'
+      '#ffd24d'
     );
     if (s % 3 === 0) {
       renderer.particles.emitDust(impactPoint.x, impactPoint.y, 'rgba(160, 110, 80, 0.45)');
@@ -565,7 +565,7 @@ export function stageEndScene(world, renderer) {
   }
 
   // Emit confetti over the cleared contract
-  renderer.particles.emitConfetti(640, 260, 48);
+  renderer.particles.emitConfetti(640, 260, 28);
 
   return {
     contractName: 'CRANE KILL',
