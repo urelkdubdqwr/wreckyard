@@ -84,84 +84,75 @@ function setupYardBoundaries(world, groundY = 600) {
 export function stageWreckScene(world, renderer) {
   setupYardBoundaries(world, renderer.groundY);
 
-  // Build a tall industrial scrap tower
-  const towerBaseX = 720;
+  // Wide bent-truss collapse
   const gy = renderer.groundY;
 
-  // Level 1: 3 stone blocks
-  createBlock(world, towerBaseX - 44, gy - 22, { size: 42, material: 'stone' });
-  createBlock(world, towerBaseX, gy - 22, { size: 42, material: 'stone' });
-  createBlock(world, towerBaseX + 44, gy - 22, { size: 42, material: 'stone' });
-
-  // Level 2: Wood plank crossbar
-  createPlank(world, towerBaseX, gy - 51, { width: 140, height: 16, material: 'wood' });
-
-  // Level 3: 2 metal blocks
-  createBlock(world, towerBaseX - 30, gy - 80, { size: 42, material: 'metal' });
-  createBlock(world, towerBaseX + 30, gy - 80, { size: 42, material: 'metal' });
-
-  // Level 4: Heavy steel beam
-  const towerSteelBeam = createBeam(world, towerBaseX, gy - 111, { width: 160, height: 20, material: 'metal' });
-  towerSteelBeam.heatImpulse = 820;
-
-  // Level 5: 3 stone blocks
-  createBlock(world, towerBaseX - 40, gy - 142, { size: 40, material: 'stone' });
-  createBlock(world, towerBaseX, gy - 142, { size: 40, material: 'stone' });
-  createBlock(world, towerBaseX + 40, gy - 142, { size: 40, material: 'stone' });
-
-  // Level 6: Wood plank
-  createPlank(world, towerBaseX, gy - 171, { width: 130, height: 16, material: 'wood' });
-
-  // Level 7 (top third - tipping): 2 stone blocks
-  const tipBlock1 = createBlock(world, towerBaseX - 22, gy - 200, {
-    size: 40,
-    material: 'stone',
-    vx: 130,
-    vy: -60,
-    angularVelocity: 3.5,
+  const craneMast = new RigidBody({
+    name: 'CraneMast',
+    shapeType: 'rectangle',
+    x: 880,
+    y: gy - 160,
+    width: 22,
+    height: 320,
+    isStatic: true,
   });
-  tipBlock1.health = 25; // Damaged, showing cracks
+  world.addBody(craneMast);
 
-  const tipBlock2 = createBlock(world, towerBaseX + 26, gy - 200, {
-    size: 40,
-    material: 'stone',
-    vx: 170,
-    vy: -80,
-    angularVelocity: 4.8,
-  });
-  tipBlock2.health = 18;
-
-  // Level 8: Metal beam tipping
-  const tippingTowerBeam = createBeam(world, towerBaseX + 10, gy - 231, {
-    width: 140,
-    height: 18,
+  const seg1 = createPlank(world, 260, gy - 240, { width: 190, height: 16, material: 'metal' });
+  const seg2 = createPlank(world, 445, gy - 240, { width: 190, height: 16, material: 'metal' });
+  const seg3 = createPlank(world, 630, gy - 225, {
+    width: 190,
+    height: 16,
     material: 'metal',
-    angle: 0.18,
-    vx: 150,
-    vy: -50,
-    angularVelocity: 2.8,
+    angle: 0.42,
   });
-  tippingTowerBeam.heatImpulse = 820;
-
-  // Level 9: Top chunks flying in flight
-  const chunk1 = createBlock(world, towerBaseX - 10, gy - 265, {
-    size: 34,
-    material: 'stone',
-    vx: 220,
-    vy: -130,
-    angularVelocity: -6.2,
+  const seg4 = createPlank(world, 815, gy - 185, {
+    width: 190,
+    height: 16,
+    material: 'metal',
+    angle: 0.78,
   });
-  chunk1.health = 15;
 
-  const chunk2 = createPlank(world, towerBaseX + 35, gy - 275, {
-    width: 80,
+  world.addJoint(new RevoluteJoint(seg1, seg2, { x: 350, y: gy - 240 }));
+  world.addJoint(new RevoluteJoint(seg2, seg3, { x: 540, y: gy - 240 }));
+  world.addJoint(new RevoluteJoint(seg3, seg4, { x: 725, y: gy - 240 }));
+
+  const fallingPlank = createPlank(world, 560, gy - 120, {
+    width: 130,
     height: 14,
     material: 'wood',
-    angle: -0.35,
-    vx: 260,
-    vy: -110,
-    angularVelocity: 5.5,
+    angle: 0.5,
+    vx: 60,
+    vy: 120,
+    angularVelocity: 1.6,
   });
+  fallingPlank.motionTrail = [
+    { x: 600, y: gy - 165 },
+    { x: 625, y: gy - 190 },
+    { x: 650, y: gy - 215 },
+  ];
+  fallingPlank.heatImpulse = 700;
+
+  const fallingBlock = createBlock(world, 700, gy - 90, {
+    size: 40,
+    material: 'stone',
+    vx: -40,
+    vy: 90,
+    angularVelocity: 2.2,
+  });
+  fallingBlock.motionTrail = [
+    { x: 735, y: gy - 135 },
+    { x: 755, y: gy - 165 },
+  ];
+  fallingBlock.heatImpulse = 820;
+
+  const danglingPlank = createPlank(world, 640, gy - 320, {
+    width: 90,
+    height: 12,
+    material: 'wood',
+    angle: -0.9,
+  });
+  world.addJoint(new RopeJoint(seg3, danglingPlank, { x: 590, y: gy - 235 }, danglingPlank.position, { maxLength: 110 }));
 
   // Wrecking ball suspended by cable from crane boom
   const craneAnchor = new RigidBody({
@@ -175,14 +166,7 @@ export function stageWreckScene(world, renderer) {
   world.addBody(craneAnchor);
 
   // Heavy metal wrecking ball swinging into frame with high velocity
-  const wreckingBall = createBall(world, 570, gy - 200, {
-    radius: 44,
-    material: 'metal',
-    density: 5.0,
-    isWreckingBall: true,
-    vx: 430,
-    vy: 70,
-  });
+  const wreckingBall = createBall(world, 520, gy-280, { radius: 44, material: 'metal', density: 5.0, isWreckingBall: true, vx: 420, vy: 110 });
   wreckingBall.motionTrail = [
     { x: 520, y: (gy - 200) + 0.16 * (290 - gy), angle: 0.1 },
     { x: 470, y: (gy - 200) + 0.32 * (290 - gy), angle: 0.2 },
@@ -198,7 +182,7 @@ export function stageWreckScene(world, renderer) {
   world.addJoint(rope);
 
   // Sparks and dust around the impact point
-  const impactPoint = { x: 615, y: gy - 200 };
+  const impactPoint = { x: 620, y: gy - 250 };
   for (let s = 0; s < 14; s++) {
     const angle = (s / 24) * Math.PI * 2 + 0.3;
     const speed = 70 + (s * 17) % 180;
