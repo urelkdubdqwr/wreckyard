@@ -22,6 +22,7 @@ import {
 } from './parts.js';
 import { WreckyardRenderer } from './render.js';
 import { initAudio, setSoundOn, isSoundOn, playImpact, playExplosion, playUiClick } from './audio.js';
+import { MATERIAL_KEYS } from './features.js';
 
 // ---------------------------------------------------------------- Ground & Wall Setup
 
@@ -220,9 +221,21 @@ export function stageWreckScene(world, renderer) {
     )
   );
 
-  // Pre-step physics an exact fixed number of steps (14 steps)
-  const stepsToRun = 14;
-  for (let i = 0; i < stepsToRun; i++) {
+  // Armed bomb strapped to the break joint: detonated mid-collapse for the cover frame
+  const bomb = createBomb(world, 604, gy - 238, { blastRadius: 150, blastImpulse: 24000, blastDamage: 220 });
+  bomb.isArmed = true;
+
+  // Settle 6 steps, detonate the bomb, then run 12 steps of blast debris
+  for (let i = 0; i < 6; i++) {
+    world.step(FIXED_TIMESTEP);
+    renderer.particles.update(FIXED_TIMESTEP);
+  }
+  detonateBomb(world, bomb, renderer.particles, renderer.effects);
+  renderer.effects.triggerExplosionFX({ x: 604, y: gy - 238 }, 150);
+  for (let i = 0; i < 8; i++) {
+    renderer.effects.update(FIXED_TIMESTEP);
+  }
+  for (let i = 0; i < 12; i++) {
     world.step(FIXED_TIMESTEP);
     renderer.particles.update(FIXED_TIMESTEP);
   }
@@ -241,6 +254,9 @@ export function stageWreckScene(world, renderer) {
     timeScale: 1,
     gravity: 780,
     destructionPercent: 64,
+    selectedMaterial: 6,
+    showEndModal: false,
+    hint: 'BUILD [B] · DETONATE [D] · MATERIALS [ / ] · ROTATE [Q/E]',
     selectedSlot: 0,
   };
 }
@@ -397,6 +413,8 @@ export function stageBuildScene(world, renderer) {
     gravity: 780,
     destructionPercent: 0,
     showGrid: true,
+    selectedMaterial: 6,
+    hint: 'PLACE [CLICK] · ROTATE [Q/E] · SNAP [G] · UNDO [X]',
     selectedSlot: 2, // WHEEL
     ghostPreview: ghost,
     partsPlaced: 14,
@@ -509,6 +527,8 @@ export function stageFlightScene(world, renderer) {
     showFinishFlag: true,
     flagX: 1040,
     flagY: gy - 50,
+    selectedMaterial: 2,
+    hint: 'DRIVE [A/D] · AIR CONTROL [Q/E] · SLOW-MO [S]',
     selectedSlot: 3,
   };
 }
@@ -567,6 +587,7 @@ export function stageEndScene(world, renderer) {
     destructionPercent: 92,
     cashReward: 450,
     showEndModal: true,
+    selectedMaterial: 3,
     selectedSlot: 5,
     elapsedSec: '14.2s',
     partsDestroyed: 24,
@@ -645,8 +666,9 @@ function main() {
   let lastTime = performance.now();
   let currentMode = 'wreck'; // 'wreck' or 'build'
   let selectedTool = 'beam';
-  const tools = ['beam', 'plank', 'block', 'wheel', 'bomb', 'spring', 'rope'];
+  const tools = ['beam', 'plank', 'block', 'wheel', 'ball', 'bomb', 'spring', 'rope'];
   let toolIndex = 0;
+  let materialIndex = 0;
   let ghostAngle = 0;
   let snapOn = true;
   const placedBodies = [];
@@ -702,10 +724,11 @@ function main() {
       const sx = snapOn ? Math.round(pt.x / 20) * 20 : pt.x;
       const sy = snapOn ? Math.round(pt.y / 20) * 20 : pt.y;
       let spawned = null;
-      if (t === 'beam') spawned = createBeam(world, sx, sy, { angle: ghostAngle });
-      else if (t === 'plank') spawned = createPlank(world, sx, sy, { angle: ghostAngle });
-      else if (t === 'block') spawned = createBlock(world, sx, sy, { angle: ghostAngle });
+    if (t === 'beam') spawned = createBeam(world, sx, sy, { angle: ghostAngle, material: MATERIAL_KEYS[materialIndex] });
+    else if (t === 'plank') spawned = createPlank(world, sx, sy, { angle: ghostAngle, material: MATERIAL_KEYS[materialIndex] });
+    else if (t === 'block') spawned = createBlock(world, sx, sy, { angle: ghostAngle, material: MATERIAL_KEYS[materialIndex] });
       else if (t === 'wheel') spawned = createWheel(world, sx, sy);
+    else if (t === 'ball') spawned = createBall(world, sx, sy);
       else if (t === 'bomb') spawned = createBomb(world, sx, sy);
       if (spawned) placedBodies.push(spawned);
     }
@@ -771,6 +794,12 @@ function main() {
     } else if (e.key === 'x' || e.key === 'X') {
       const body = takeLastPlacedBody();
       if (body) removeBody(body);
+    } else if (e.key === '[') {
+      materialIndex = (materialIndex + MATERIAL_KEYS.length - 1) % MATERIAL_KEYS.length;
+      defaultHud.selectedMaterial = materialIndex;
+    } else if (e.key === ']') {
+      materialIndex = (materialIndex + 1) % MATERIAL_KEYS.length;
+      defaultHud.selectedMaterial = materialIndex;
     }
   });
 

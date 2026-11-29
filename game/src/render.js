@@ -1199,7 +1199,8 @@ export class WreckyardRenderer {
       partsPlaced: hud.partsPlaced ?? 14,
       cash: hud.cashReward ?? 450,
       wreckPercent: hud.destructionPercent ?? 0,
-      hintText: hud.hintText || "",
+      hint: hud.hintText || "",
+      selectedMaterial: hud.selectedMaterial ?? 0,
       fps: hud.fps ?? 60,
       stressPercent: hud.stressPercent ?? 0,
       gravity: hud.gravity ?? 780,
@@ -1236,6 +1237,37 @@ export class WreckyardRenderer {
       ctx.fillStyle = PALETTE.ochreBright;
       ctx.fillText(Math.round((hud.contractProgress ?? 0) * 100) + '%', 336, 66);
       ctx.textAlign = "left";
+    }
+
+    // End-of-contract result panel (staged end scene)
+    if (hud.showEndModal) {
+      const pw = 360;
+      const ph = 140;
+      const px = (width - pw) * 0.5;
+      const py = 168;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 10);
+      ctx.fillStyle = "rgba(15, 20, 26, 0.93)";
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.ochreBright;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.font = "900 15px monospace";
+      ctx.fillStyle = PALETTE.ochreBright;
+      ctx.fillText("CONTRACT CLEARED", px + pw * 0.5, py + 30);
+      for (let i = 0; i < 3; i++) {
+        this.drawStar(ctx, px + pw * 0.5 - 52 + i * 52, py + 66, 18, 8, PALETTE.ochreBright);
+      }
+      ctx.font = "800 12px monospace";
+      ctx.fillStyle = PALETTE.white;
+      ctx.fillText("SALVAGE PAID $" + Math.round(hud.cashReward ?? 450), px + pw * 0.5, py + 106);
+      ctx.font = "700 10px monospace";
+      ctx.fillStyle = PALETTE.tealBright;
+      ctx.fillText("PARTS DESTROYED " + Math.round(hud.partsDestroyed ?? 0) + "   TIME " + (hud.elapsedSec ?? "12.0s"), px + pw * 0.5, py + 124);
+      ctx.textAlign = "left";
+      ctx.restore();
     }
 
     // Air Time Toast Banner (flight scene)
