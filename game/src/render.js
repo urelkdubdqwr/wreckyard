@@ -16,7 +16,7 @@ export const PALETTE = {
   skyMid: '#6f5b78',       // Warm twilight plum
   skyHorizon: '#cc7430',   // Strong rust dusk
   skyGlow: '#f8b45e',      // Bright amber horizon glow
-  skylineBack: '#3b4c62',  // Far silhouettes (factories, towers)
+  skylineBack: '#4a607c',  // Far silhouettes (factories, towers)
   skylineFront: '#11151b', // Near silhouettes (cranes, scrap, chain link)
   groundBase: '#0c0e12',   // Near-black scrap yard earth
   groundTrim: '#1c232c',   // Scrap metal verge
@@ -457,7 +457,7 @@ export class WreckyardRenderer {
     ctx.fill();
 
     // Sparse window dots across the distant towers
-    ctx.fillStyle = '#313e4c';
+    ctx.fillStyle = '#5a6c82';
     for (let x = -520 + off0; x < width + 520; x += 520) {
       for (let row = 0; row < 4; row++) {
         for (let col = 0; col < 5; col++) {
@@ -528,6 +528,12 @@ export class WreckyardRenderer {
       ctx.arc(x + 340, baseGround + 30, 90, Math.PI, Math.PI * 2);
     }
     ctx.fill();
+
+    // Warm rim light along near-skyline tops
+    ctx.fillStyle = 'rgba(226,160,104,0.55)';
+    for (let rx = -500 + off2; rx < width + 500; rx += 480) {
+      ctx.fillRect(rx + 10, baseGround - 347, 222, 3);
+    }
 
     // Chain-link fence silhouettes along the perimeter
     ctx.strokeStyle = '#182029';
@@ -1211,7 +1217,7 @@ export class WreckyardRenderer {
     }, width, height);
 
     // Contract badge at top-left
-    if (hud.contractName) {
+    if (hud.contractName && !hud.showEndModal) {
       ctx.fillStyle = "rgba(15, 20, 26, 0.9)";
       ctx.strokeStyle = PALETTE.rust;
       ctx.lineWidth = 2;
@@ -1265,8 +1271,8 @@ export class WreckyardRenderer {
     if (hud.showEndModal) {
       const cardW = 310;
       const cardH = 145;
-      const cardX = width - cardW - 28;
-      const cardY = height - cardH - 105; // above bottom toolbar (92px)
+      const cardX = 28;
+      const cardY = 104;
 
       ctx.fillStyle = "rgba(16, 21, 28, 0.88)";
       ctx.strokeStyle = PALETTE.ochreBright;

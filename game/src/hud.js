@@ -395,7 +395,9 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
   drawStrokedText(ctx, `${partsCount}`, chip1X + chip1W - 12, chipY + 24, 3);
 
   // ---------------------------------------------------------------- Left Panel (Intel Card)
+  const endMode = !!s.showEndModal;
   const panelX = 24;
+  if (!endMode) {
   const panelY = 76;
   const panelW = 204;
   const panelH = 136;
@@ -463,6 +465,7 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
     ctx.lineWidth = i === materialIndex ? 2.5 : 1.5;
     ctx.strokeRect(swatchX, swatchY, 15, 15);
   }
+  } // end !endMode intel + picker
 
   // ---------------------------------------------------------------- Hint Line
   if (hintText) {

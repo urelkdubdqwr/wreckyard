@@ -463,46 +463,61 @@ export function stageFlightScene(world, renderer) {
 
   // High-speed airborne cart mid-flight over the gap
   const airX = 640;
-  const airY = gy - 250;
+  const airY = gy - 235;
   const flyVx = 490;
   const flyVy = -110;
 
   const chassis = createBeam(world, airX, airY, {
-    width: 150,
-    height: 18,
+    width: 240,
+    height: 28,
     material: 'metal',
-    angle: -0.16,
+    angle: -0.12,
     vx: flyVx,
     vy: flyVy,
     angularVelocity: 0.8,
   });
 
-  const frontWheel = createWheel(world, airX + 54, airY + 28, {
-    radius: 26,
+  const frontWheel = createWheel(world, airX + 78, airY + 52, {
+    radius: 40,
     vx: flyVx,
     vy: flyVy,
     angularVelocity: 19.0,
   });
   world.addJoint(new RevoluteJoint(chassis, frontWheel, frontWheel.position));
-  world.addJoint(new SpringJoint(chassis, frontWheel, { x: airX + 54, y: airY }, frontWheel.position));
+  world.addJoint(new SpringJoint(chassis, frontWheel, { x: airX + 78, y: airY }, frontWheel.position));
 
-  const rearWheel = createWheel(world, airX - 54, airY + 28, {
-    radius: 26,
+  const rearWheel = createWheel(world, airX - 78, airY + 52, {
+    radius: 40,
     vx: flyVx,
     vy: flyVy,
     angularVelocity: 18.5,
   });
   world.addJoint(new RevoluteJoint(chassis, rearWheel, rearWheel.position));
-  world.addJoint(new SpringJoint(chassis, rearWheel, { x: airX - 54, y: airY }, rearWheel.position));
+  world.addJoint(new SpringJoint(chassis, rearWheel, { x: airX - 78, y: airY }, rearWheel.position));
+  const rollbar = createBeam(world, airX, airY - 44, {
+    width: 200,
+    height: 14,
+    material: 'metal',
+    angle: -0.12,
+    vx: flyVx,
+    vy: flyVy,
+    angularVelocity: 0.8,
+  });
+  world.addJoint(new RevoluteJoint(rollbar, chassis, { x: airX - 88, y: airY - 30 }));
+  world.addJoint(new RevoluteJoint(rollbar, chassis, { x: airX + 88, y: airY - 30 }));
 
   // Populate motion trail streaks
-  for (let t = 1; t <= 4; t++) {
+  for (let t = 1; t <= 8; t++) {
     const lagX = airX - flyVx * (t * 0.024);
     const lagY = airY - flyVy * (t * 0.024);
     chassis.motionTrail.push({ x: lagX, y: lagY, angle: -0.16 - t * 0.03 });
-    frontWheel.motionTrail.push({ x: lagX + 54, y: lagY + 28, angle: frontWheel.angle });
-    rearWheel.motionTrail.push({ x: lagX - 54, y: lagY + 28, angle: rearWheel.angle });
+    frontWheel.motionTrail.push({ x: lagX + 78, y: lagY + 52, angle: frontWheel.angle });
+    rearWheel.motionTrail.push({ x: lagX - 78, y: lagY + 52, angle: rearWheel.angle });
   }
+
+  // Takeoff dust at the ramp lip keeps the launch readable
+  renderer.particles.emitDust(270, gy - 30, 'rgba(150, 120, 95, 0.5)');
+  renderer.particles.emitDust(310, gy - 40, 'rgba(150, 120, 95, 0.4)');
 
   // Step 8 steps
   for (let i = 0; i < 8; i++) {
