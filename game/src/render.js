@@ -474,6 +474,34 @@ export class WreckyardRenderer {
     }
     ctx.restore();
 
+    // warm lit windows on the distant towers (varied lighting)
+    for (let x = -520 + off0; x < width + 520; x += 520) {
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 5; col++) {
+          if ((col + row) % 3 !== 1) {
+            ctx.fillStyle = ((col * 3 + row) % 5 === 0) ? 'rgba(255, 214, 140, 0.9)' : 'rgba(226, 170, 96, 0.75)';
+            ctx.fillRect(x + 115 + col * 10, baseGround - 221 + row * 14, 2, 2);
+          }
+          if ((col + row) % 2 === 0) {
+            ctx.fillStyle = 'rgba(226, 170, 96, 0.75)';
+            ctx.fillRect(x + 193 + col * 14, baseGround - 173 + row * 13, 2, 2);
+          }
+        }
+      }
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 4; col++) {
+          if ((col + row) % 3 !== 0) {
+            ctx.fillStyle = ((col + row * 2) % 5 === 0) ? 'rgba(255, 214, 140, 0.9)' : 'rgba(226, 170, 96, 0.75)';
+            ctx.fillRect(x + 296 + col * 10, baseGround - 267 + row * 14, 2, 2);
+          }
+          if ((col + row) % 2 === 1) {
+            ctx.fillStyle = 'rgba(226, 170, 96, 0.75)';
+            ctx.fillRect(x + 365 + col * 16, baseGround - 149 + row * 12, 2, 2);
+          }
+        }
+      }
+    }
+
     // Layer 1: Distant factories and transmission towers (slower parallax)
     ctx.save();
     ctx.fillStyle = PALETTE.skylineBack;
@@ -782,7 +810,11 @@ export class WreckyardRenderer {
       ctx.translate(b.position.x, b.position.y);
       ctx.rotate(b.angle);
 
-      if (!b.isStatic && !b.isBoundary) { ctx.shadowColor = 'rgba(255, 196, 138, 0.5)'; ctx.shadowBlur = 6; }
+      if (!b.isStatic && !b.isBoundary) {
+        const fast = !!(b.motionTrail && b.motionTrail.length > 1);
+        ctx.shadowColor = fast ? 'rgba(255, 236, 190, 0.95)' : 'rgba(255, 196, 138, 0.5)';
+        ctx.shadowBlur = fast ? 22 : 6;
+      }
       const mat = MATERIALS[b.materialKey] || MATERIALS.metal;
       ctx.fillStyle = mat.color;
       ctx.strokeStyle = mat.edgeColor;
@@ -811,7 +843,7 @@ export class WreckyardRenderer {
     const mat = MATERIALS[body.materialKey] || MATERIALS.metal;
 
     for (let t = 0; t < trail.length; t++) {
-      const alpha = (1 - (t + 1) / (trail.length + 1)) * 0.35;
+      const alpha = (1 - (t + 1) / (trail.length + 1)) * 0.18;
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(trail[t].x, trail[t].y);
@@ -1213,7 +1245,8 @@ export class WreckyardRenderer {
       timeScale: hud.timeScale ?? 1,
       stressView: hud.stressView ?? false,
       slowMo: hud.slowMo ?? false,
-      soundOn: hud.soundOn ?? true
+      soundOn: hud.soundOn ?? true,
+      showEndModal: !!hud.showEndModal,
     }, width, height);
 
     // Contract badge at top-left
