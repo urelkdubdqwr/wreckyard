@@ -273,6 +273,29 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
   ctx.textAlign = 'center';
   drawStrokedText(ctx, `${Math.round(wreckVal)}%`, barX + barW * 0.5, barY + 16, 3);
 
+  // MATERIALS strip
+  const materialNames = ['STEEL', 'WOOD', 'STONE', 'GLASS', 'RUBBER', 'EXPL'];
+  const materialColors = ['#8b98a5', '#b07a45', '#9aa39b', '#bfe3ea', '#4a4f57', '#d95a2b'];
+  const materialW = 54;
+  const materialGap = 4;
+  const materialY = h - 92 - 22;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 8px monospace';
+  materialNames.forEach((label, index) => {
+    const materialX = 24;
+    const x = materialX + index * (materialW + materialGap);
+    ctx.fillStyle = P.slotBg;
+    ctx.fillRect(x, materialY, materialW, 16);
+    ctx.strokeStyle = P.panelBorder;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, materialY + 0.5, materialW - 1, 15);
+    ctx.fillStyle = materialColors[index];
+    ctx.fillRect(x, materialY, 3, 16);
+    ctx.fillStyle = P.white;
+    ctx.fillText(label, x + materialW / 2, materialY + 8);
+  });
+
   // Chip 2: CASH
   const chip2W = 140;
   const chip2X = chip3X - 12 - chip2W;
@@ -296,6 +319,26 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
   // Chip 1: PARTS
   const chip1W = 130;
   const chip1X = chip2X - 12 - chip1W;
+
+  const budgetChipW = 132;
+  const budgetChipX = chip1X - 12 - budgetChipW;
+  drawRoundedRect(ctx, budgetChipX, chipY, budgetChipW, chipH, 6);
+  ctx.fillStyle = P.panelBg;
+  ctx.fill();
+  ctx.strokeStyle = P.panelBorder;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.font = '800 10px monospace';
+  ctx.fillStyle = P.tealBright;
+  drawStrokedText(ctx, 'BUDGET', budgetChipX + 12, chipY + 23, 3);
+
+  ctx.textAlign = 'right';
+  ctx.font = '900 13px monospace';
+  ctx.fillStyle = P.white;
+  drawStrokedText(ctx, '$' + Math.round(s.budgetLeft ?? 236) + '/' + Math.round(s.budgetCap ?? 300), budgetChipX + budgetChipW - 12, chipY + 24, 3);
+
   drawRoundedRect(ctx, chip1X, chipY, chip1W, chipH, 6);
   ctx.fillStyle = P.panelBg;
   ctx.fill();
