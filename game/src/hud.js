@@ -1,9 +1,7 @@
 // hud.js - Heads-Up Display for WRECKYARD
 // Flat-vector HUD styled with the junkyard dusk palette.
 
-import { PALETTE } from './render.js';
-
-const P = PALETTE || {
+const P = {
   skyTop: '#131922',
   skyMid: '#383540',
   skyHorizon: '#8c4526',
