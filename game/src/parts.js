@@ -1,6 +1,6 @@
 // parts.js - Part Catalog, Materials, and Damage Model for WRECKYARD.
 // Defines parts: beam, plank, block, ball, wheel, bomb, anvil, spring, rope, plate.
-// Defines materials: wood, stone, metal, rubber.
+// Defines materials: wood, stone, metal, rubber, glass, lead, brick, cardboard.
 // Density and toughness per material, mass = density * area, health = toughness * size.
 // Damage model: impact above threshold subtracts health, cracks appear, shatters at 0 health.
 // Bomb explodes with radial impulse and damage falloff.
@@ -62,6 +62,58 @@ export const MATERIALS = {
     edgeColor: '#14181c',
     pattern: 'stipple',
     dustColor: '#1c2227',
+  },
+  glass: {
+    key: 'glass',
+    name: 'Yard Glass',
+    density: 0.55,
+    toughness: 22,
+    restitution: 0.10,
+    friction: 0.38,
+    impactThreshold: 48,
+    color: '#7fd4e8',
+    edgeColor: '#3f7f92',
+    pattern: 'speckle',
+    dustColor: '#a8e8f4',
+  },
+  lead: {
+    key: 'lead',
+    name: 'Lead Billet',
+    density: 4.10,
+    toughness: 260,
+    restitution: 0.04,
+    friction: 0.66,
+    impactThreshold: 300,
+    color: '#4a5361',
+    edgeColor: '#2a313b',
+    pattern: 'rivets',
+    dustColor: '#6a7583',
+  },
+  brick: {
+    key: 'brick',
+    name: 'Reclaimed Brick',
+    density: 1.90,
+    toughness: 90,
+    restitution: 0.08,
+    friction: 0.80,
+    impactThreshold: 120,
+    color: '#a8432e',
+    edgeColor: '#5f2116',
+    pattern: 'grain',
+    dustColor: '#c26a4e',
+  },
+  cardboard: {
+    key: 'cardboard',
+    name: 'Cardboard',
+    density: 0.22,
+    toughness: 28,
+    restitution: 0.30,
+    friction: 0.70,
+    impactThreshold: 40,
+    color: '#c8a06a',
+    edgeColor: '#7a5e38',
+    pattern: 'stipple',
+    dustColor: '#d8b883',
   },
 };
 

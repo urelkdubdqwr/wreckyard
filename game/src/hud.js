@@ -28,11 +28,23 @@ const P = {
 
 const SLOTS = [
   { name: 'BEAM', label: 'BEAM', material: 'STEEL', mass: '45 kg' },
+  { name: 'PLANK', label: 'PLANK', material: 'WOOD', mass: '18 kg' },
   { name: 'CRATE', label: 'CRATE', material: 'WOOD', mass: '25 kg' },
   { name: 'WHEEL', label: 'WHEEL', material: 'RUBBER', mass: '18 kg' },
+  { name: 'BALL', label: 'BALL', material: 'STEEL', mass: '60 kg' },
   { name: 'SPRING', label: 'SPRING', material: 'STEEL', mass: '12 kg' },
   { name: 'HINGE', label: 'HINGE', material: 'IRON', mass: '8 kg' },
   { name: 'BOMB', label: 'BOMB', material: 'EXPLOSIVE', mass: '30 kg' },
+];
+const MATERIAL_RAIL = [
+  { name: 'TIMBER', color: '#9e5a2f' },
+  { name: 'CONCRETE', color: '#636c77' },
+  { name: 'STEEL', color: '#34606c' },
+  { name: 'RUBBER', color: '#262c33' },
+  { name: 'GLASS', color: '#7fd4e8' },
+  { name: 'LEAD', color: '#4a5361' },
+  { name: 'BRICK', color: '#a8432e' },
+  { name: 'CARDBOARD', color: '#c8a06a' },
 ];
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -171,6 +183,31 @@ function drawSlotIcon(ctx, slotIndex, cx, cy, isSelected) {
       ctx.stroke();
       break;
     }
+    case 6: { // PLANK
+      ctx.fillStyle = strokeColor;
+      ctx.fillRect(cx - 16, cy - 9, 32, 7);
+      ctx.fillStyle = fillColor;
+      ctx.fillRect(cx - 13, cy + 2, 32, 7);
+      ctx.strokeStyle = P.groundBase;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx - 16, cy - 9, 32, 7);
+      ctx.strokeRect(cx - 13, cy + 2, 32, 7);
+      break;
+    }
+    case 7: { // BALL
+      ctx.fillStyle = strokeColor;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 2, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = fillColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 2, 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = P.groundBase;
+      ctx.fillRect(cx - 4, cy - 13, 8, 6);
+      break;
+    }
   }
   ctx.restore();
 }
@@ -186,6 +223,7 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
   const cashAmount = typeof s.cash === 'number' ? s.cash : 0;
   const wreckVal = typeof s.wreckPercent === 'number' ? Math.max(0, Math.min(100, s.wreckPercent)) : 0;
   const hintText = s.hint || '';
+  const materialIndex = (typeof s.selectedMaterial === 'number' && s.selectedMaterial >= 0 && s.selectedMaterial < MATERIAL_RAIL.length) ? s.selectedMaterial : 0;
 
   ctx.save();
 
@@ -381,7 +419,7 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
 
   ctx.font = '700 11px monospace';
   ctx.fillStyle = P.white;
-  drawStrokedText(ctx, `MATERIAL: ${activePart.material}`, panelX + 14, panelY + 64, 3);
+  drawStrokedText(ctx, `MATERIAL: ${MATERIAL_RAIL[materialIndex].name}`, panelX + 14, panelY + 64, 3);
   drawStrokedText(ctx, `MASS: ${activePart.mass}`, panelX + 14, panelY + 80, 3);
 
   ctx.fillStyle = P.panelBorder;
@@ -394,6 +432,38 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
   ctx.fillStyle = P.tealBright;
   drawStrokedText(ctx, 'RIGHT CLICK TO DELETE', panelX + 14, panelY + 122, 3);
 
+  // ---------------------------------------------------------------- Material Picker
+  const pickerY = panelY + panelH + 10;
+  const pickerH = 58;
+
+  drawRoundedRect(ctx, panelX, pickerY, panelW, pickerH, 8);
+  ctx.fillStyle = P.panelBg;
+  ctx.fill();
+  ctx.strokeStyle = P.panelBorder;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '800 10px monospace';
+  ctx.fillStyle = P.tealBright;
+  drawStrokedText(ctx, 'MATERIAL PICKER', panelX + 14, pickerY + 20, 3);
+
+  ctx.textAlign = 'right';
+  ctx.font = '900 12px monospace';
+  ctx.fillStyle = P.ochreBright;
+  drawStrokedText(ctx, MATERIAL_RAIL[materialIndex].name, panelX + panelW - 14, pickerY + 20, 3);
+
+  for (let i = 0; i < MATERIAL_RAIL.length; i++) {
+    const swatchX = panelX + 14 + i * (15 + 7);
+    const swatchY = pickerY + 30;
+    ctx.fillStyle = MATERIAL_RAIL[i].color;
+    ctx.fillRect(swatchX, swatchY, 15, 15);
+    ctx.strokeStyle = i === materialIndex ? P.ochreBright : P.panelBorder;
+    ctx.lineWidth = i === materialIndex ? 2.5 : 1.5;
+    ctx.strokeRect(swatchX, swatchY, 15, 15);
+  }
+
   // ---------------------------------------------------------------- Hint Line
   if (hintText) {
     ctx.textAlign = 'left';
@@ -401,6 +471,10 @@ export function drawHud(ctx, state, width = 1280, height = 720) {
     ctx.fillStyle = P.ochreBright;
     drawStrokedText(ctx, hintText, 24, h - 92 - 16, 3);
   }
+  ctx.textAlign = 'right';
+  ctx.font = '700 10px monospace';
+  ctx.fillStyle = P.ochreBright;
+  drawStrokedText(ctx, '8 MATERIALS  ·  10 PARTS  ·  8 TOOLS  ·  4 JOINT TYPES', w - 24, h - 92 - 16, 3);
 
   // ---------------------------------------------------------------- Bottom Toolbar (92px)
   const bottomBarH = 92;
