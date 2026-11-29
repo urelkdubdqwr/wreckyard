@@ -363,6 +363,53 @@ export class WreckyardRenderer {
     const camX = this.camera.x;
     const baseGround = this.groundY;
 
+    // Layer 0: Farthest high-rise blocks (very slow parallax)
+    ctx.save();
+    ctx.fillStyle = '#26313d';
+    const off0 = -(camX * 0.06) % 520;
+    ctx.beginPath();
+    for (let x = -520 + off0; x < width + 520; x += 520) {
+      // Tall tower blocks with varied rooflines
+      ctx.rect(x + 20, baseGround - 150, 65, 150);
+      ctx.rect(x + 105, baseGround - 240, 58, 240);
+      ctx.rect(x + 182, baseGround - 190, 82, 190);
+      ctx.rect(x + 286, baseGround - 285, 48, 285);
+      ctx.rect(x + 354, baseGround - 165, 74, 165);
+      ctx.rect(x + 446, baseGround - 215, 42, 215);
+
+      // Rooftop antenna masts
+      ctx.rect(x + 122, baseGround - 300, 4, 60);
+      ctx.rect(x + 292, baseGround - 345, 4, 60);
+      ctx.rect(x + 461, baseGround - 275, 4, 60);
+
+      // Rooftop water tanks and supports
+      ctx.rect(x + 42, baseGround - 180, 26, 22);
+      ctx.rect(x + 45, baseGround - 158, 3, 8);
+      ctx.rect(x + 62, baseGround - 158, 3, 8);
+      ctx.rect(x + 205, baseGround - 218, 28, 20);
+      ctx.rect(x + 208, baseGround - 198, 3, 8);
+      ctx.rect(x + 227, baseGround - 198, 3, 8);
+    }
+    ctx.fill();
+
+    // Sparse window dots across the distant towers
+    ctx.fillStyle = '#313e4c';
+    for (let x = -520 + off0; x < width + 520; x += 520) {
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 5; col++) {
+          ctx.fillRect(x + 112 + col * 10, baseGround - 224 + row * 14, 2, 2);
+          ctx.fillRect(x + 190 + col * 14, baseGround - 176 + row * 13, 2, 2);
+        }
+      }
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 4; col++) {
+          ctx.fillRect(x + 294 + col * 10, baseGround - 270 + row * 14, 2, 2);
+          ctx.fillRect(x + 362 + col * 16, baseGround - 152 + row * 12, 2, 2);
+        }
+      }
+    }
+    ctx.restore();
+
     // Layer 1: Distant factories and transmission towers (slower parallax)
     ctx.save();
     ctx.fillStyle = PALETTE.skylineBack;
@@ -384,6 +431,16 @@ export class WreckyardRenderer {
       ctx.rect(x + 315, baseGround - 240, 12, 240);
     }
     ctx.fill();
+    ctx.restore();
+
+    // Horizon haze between the distant and near skylines
+    ctx.save();
+    ctx.fillStyle = 'rgba(38,49,61,0.30)';
+    ctx.fillRect(0, baseGround - 14, width, 14);
+    ctx.fillStyle = 'rgba(38,49,61,0.20)';
+    ctx.fillRect(0, baseGround - 36, width, 22);
+    ctx.fillStyle = 'rgba(38,49,61,0.10)';
+    ctx.fillRect(0, baseGround - 66, width, 30);
     ctx.restore();
 
     // Layer 2: Near junkyard skyline (cranes, chain-link fence, scrap piles)
